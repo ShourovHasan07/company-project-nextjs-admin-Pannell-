@@ -39,10 +39,11 @@ export async function GET(request) {
     }
 
     return NextResponse.json(
-      { success: false, data: [], message: "expert payouts not found" },
+      { success: false, data: [], message: "payouts not found" },
       { status: 404 },
     );
   } catch (error) {
+    console.error(error)
     return NextResponse.json(
       {
         success: false,

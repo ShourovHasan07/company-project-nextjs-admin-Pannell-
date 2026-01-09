@@ -1,5 +1,5 @@
 // Component Imports
-import PayoutList from "@/views/apps/bookings/expert-payouts";
+import PayoutList from "@/views/apps/payouts/list";
 
 export const metadata = {
   title: "Expert Payouts - AskValor",

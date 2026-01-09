@@ -144,9 +144,10 @@ const VerticalMenu = ({ scrollMenu }) => {
                   Bookings
                 </MenuItem>
 
-                <MenuItem href="/expert-payouts" icon={<i className="tabler-transaction-dollar" />}>
-                  Expert Payouts
-                </MenuItem>
+                <SubMenu label="Expert Payouts" icon={<i className="tabler-transaction-dollar" />}>
+                  <MenuItem href="/expert-payouts/create">New Payout</MenuItem>
+                  <MenuItem href="/expert-payouts">Payout List</MenuItem>
+                </SubMenu>
               </>
             )}
 

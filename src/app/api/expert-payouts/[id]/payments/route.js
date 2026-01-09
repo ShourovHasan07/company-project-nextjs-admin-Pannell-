@@ -1,0 +1,58 @@
+import { NextResponse } from "next/server";
+
+import routeApiHelper from "@/utils/routeApiHelper";
+
+export async function GET(request, { params }) {
+  const token = request.headers.get("authorization");
+
+  if (!token) {
+    return NextResponse.json(
+      {
+        success: false,
+        data: null,
+        message: "Authorization header is missing",
+      },
+      { status: 401 },
+    );
+  }
+
+  // Extract query params from req.url
+  const { searchParams } = new URL(request.url);
+  const allParamAsObj = Object.fromEntries(searchParams.entries());
+
+  const { id } = await params;
+  try {
+    const result = await routeApiHelper.get(
+      `expert-payouts/${id}/payments`,
+      allParamAsObj,
+      token,
+    );
+
+    if (result.success) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: result.data,
+          message: "payments fetched successfully",
+        },
+        { status: 200 },
+      );
+    }
+
+    return NextResponse.json(
+      { success: false, data: [], message: "payments not found" },
+      { status: 404 },
+    );
+  } catch (error) {
+    console.error(error)
+    return NextResponse.json(
+      {
+        success: false,
+        data: [],
+        message: "Internal server error",
+        error: error.message,
+      },
+      { status: 500 },
+    );
+  }
+}

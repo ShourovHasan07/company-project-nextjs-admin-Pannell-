@@ -13,9 +13,8 @@ import CardHeader from "@mui/material/CardHeader";
 import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
-import Button from "@mui/material/Button";
-
-import { toast } from "react-toastify";
+import TablePagination from "@mui/material/TablePagination";
+import MenuItem from "@mui/material/MenuItem";
 
 import { format } from "date-fns";
 
@@ -32,12 +31,17 @@ import {
 // Third-party Imports
 import Tooltip from "@mui/material/Tooltip";
 
-import TableFilters from "./TableFilters";
+// Util Imports
+import { formattedDate } from "@/utils/formatters";
 
+// Component Imports
+import TableFilters from "./TableFilters";
+import TablePaginationComponent from "@components/TablePaginationServer";
+import CustomTextField from "@core/components/mui/TextField";
 import LoaderIcon from "@/components/common/Loader";
 
 // Util Imports
-import { payableStatusLabel, payableStatusColor } from "@/utils/helpers";
+import { transactionStatusLabel, transactionStatusColor } from "@/utils/helpers";
 
 // Style Imports
 import tableStyles from "@core/styles/table.module.css";
@@ -79,17 +83,23 @@ const ListTable = () => {
 
   // States for data
   const [data, setData] = useState([]);
-  // Pagination state - disabled to show all data
+  // Pagination state
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 10000,
+    pageSize: 10,
+  });
+
+  const [paginationMeta, setPaginationMeta] = useState({
+    totalCount: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
   });
 
   // Filter states
   const [filters, setFilters] = useState({
     search: "",
-    expert: "all",
-    status: "unpaid",
+    status: "all",
     dateFrom: null,
     dateTo: null,
   });
@@ -102,24 +112,20 @@ const ListTable = () => {
 
   // Loading and error states
   const [isLoading, setIsLoading] = useState(true);
+
+  // Loader state for actions
   const [loadingId, setLoadingId] = useState(null);
-  const [paymentProcessing, setPaymentProcessing] = useState(false);
 
   // Build query params for API
   const buildQueryParams = useCallback(() => {
     const params = {
-      page: 1,
-      pageSize: 10000,
+      page: pagination.pageIndex + 1,
+      pageSize: pagination.pageSize,
     };
 
     // Add search filter
     if (debouncedSearch) {
       params.search = debouncedSearch;
-    }
-
-    // Add expert filter
-    if (filters.expert && filters.expert !== "all") {
-      params.expertId = filters.expert;
     }
 
     // Add status filter
@@ -136,13 +142,21 @@ const ListTable = () => {
       params.dateTo = format(filters.dateTo, "yyyy-MM-dd");
     }
 
+    // Add sorting
+    if (sorting.length > 0) {
+      params.sortBy = sorting[0].id;
+      params.sortOrder = sorting[0].desc ? "DESC" : "ASC";
+    }
+
     return params;
   }, [
+    pagination.pageIndex,
+    pagination.pageSize,
     debouncedSearch,
-    filters.expert,
     filters.status,
     filters.dateFrom,
-    filters.dateTo
+    filters.dateTo,
+    sorting,
   ]);
 
   // Fetch data from server
@@ -173,14 +187,22 @@ const ListTable = () => {
       );
 
       if (result.success) {
-        const bookingsData = result.data?.data?.expertPayouts || [];
+        const bookingsData = result.data?.data?.payouts || [];
+        const paginationData = result.data?.data?.pagination || {};
 
         setData(bookingsData);
+        setPaginationMeta({
+          totalCount: paginationData.totalCount || 0,
+          totalPages: paginationData.totalPages || 0,
+          hasNextPage: paginationData.hasNextPage || false,
+          hasPreviousPage: paginationData.hasPreviousPage || false,
+        });
       } else if (result.status === 499) {
+        // Request was cancelled - ignore silently
         return;
       }
     } catch (err) {
-      // console.error("Error fetching bookings:", err);
+      // console.error("Error fetching payouts:", err);
     } finally {
       setIsLoading(false);
     }
@@ -200,7 +222,7 @@ const ListTable = () => {
     };
   }, []);
 
-  // Reset to first page when filters change (not needed for non-paginated view but kept for consistency)
+  // Reset to first page when filters change
   useEffect(() => {
     setPagination((prev) => ({ ...prev, pageIndex: 0 }));
   }, [debouncedSearch, filters.status, filters.dateFrom, filters.dateTo]);
@@ -210,34 +232,6 @@ const ListTable = () => {
     setFilters((prev) => ({ ...prev, ...newFilters }));
   }, []);
 
-  // Handle Payout Processing
-  const handlePayout = useCallback(
-    async () => {
-      if (!token) return;
-
-      setPaymentProcessing(true);
-      try {
-        const bulkResult = await pageApiHelper.post(
-          "expert-payouts/pay",
-          {},
-          token
-        );
-
-        if (bulkResult && bulkResult.success) {
-          fetchData();
-
-          toast.success("Payout processed successfully");
-        }
-
-      } catch (err) {
-        // optional: show notification
-      } finally {
-        setPaymentProcessing(false);
-      }
-    },
-    [token, fetchData]
-  );
-
   const columns = useMemo(
     () => [
       columnHelper.accessor("action", {
@@ -245,15 +239,15 @@ const ListTable = () => {
         cell: ({ row }) => (
           <div className="flex items-center">
             {ability.can("read", "Booking") && (
-              <Tooltip title="Expert Detail">
+              <Tooltip title="Detail">
                 <IconButton
                   onClick={() => {
-                    const path = `/experts/${row.original.expertId}`;
-                    setLoadingId(`experts-${row.original.expertId}`);
+                    const path = `/expert-payouts/${row.original.id}`;
+                    setLoadingId(`payouts-${row.original.id}`);
                     router.push(path);
                   }}
                 >
-                  {loadingId === `experts-${row.original.expertId}` ? (
+                  {loadingId === `payouts-${row.original.id}` ? (
                     <LoaderIcon size={17} topColor="border-t-yellow-500" />
                   ) : (
                     <i className="tabler-eye text-secondary" />
@@ -265,88 +259,69 @@ const ListTable = () => {
         ),
         enableSorting: false,
       }),
-      columnHelper.accessor("expertId", {
-        header: "Expert ID",
-        cell: ({ row }) => <Typography>{row.original.expertId}</Typography>,
+      columnHelper.accessor("id", {
+        header: "ID",
+        cell: ({ row }) => <Typography>{row.original.id}</Typography>,
       }),
-      columnHelper.accessor("expert.name", {
-        header: "Expert Name",
-        cell: ({ row }) =>
-          <div className="flex flex-col">
-            <Typography className="text-wrap w-[250px]">
-              {row.original.expert.name}
-            </Typography>
-            <Typography variant="body2" className="text-wrap w-[200px] text-gray-500">
-              {row.original.expert.email}
-            </Typography>
-          </div>
-
-      }),
-      columnHelper.accessor("totalPayableAmount", {
-        header: () => (
-          <div className="text-center">
-            Total Payable Amount
-          </div>
-        ),
+      columnHelper.accessor("batchNo", {
+        header: "Batch No",
         cell: ({ row }) => (
-          <Typography className="text-center">
-            {row.original.totalPayableAmount}
+          <Typography>{row.original.batchNo}</Typography>
+        ),
+      }),
+      columnHelper.accessor("totalAmount", {
+        header: "Total Amount",
+        cell: ({ row }) => (
+          <Typography className="text-center w-full block">
+            {row.original.totalAmount}
           </Typography>
         ),
       }),
-      columnHelper.accessor("bookingCount", {
-        header: () => (
-          <div className="text-center">
-            Booking Count
+      columnHelper.accessor("status", {
+        header: "Status",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3 text-center">
+            <Chip
+              variant="tonal"
+              label={transactionStatusLabel(row.original.status)}
+              size="small"
+              color={transactionStatusColor(row.original.status)}
+              className="capitalize"
+            />
           </div>
         ),
+      }),
+      columnHelper.accessor("admin.name", {
+        header: "Created By",
+        cell: ({ row }) => <Typography className="text-wrap w-[200px]">{row.original.admin.name}</Typography>,
+      }),
+      columnHelper.accessor("createdAt", {
+        header: "Created At",
         cell: ({ row }) => (
-          <Typography className="text-center">
-            {row.original.bookingCount}
-          </Typography>
+          <Typography>{formattedDate(row.original.createdAt)}</Typography>
         ),
       }),
-      columnHelper.accessor("expertPayableStatus", {
-        header: "Payout Status",
+      columnHelper.accessor("updatedAt", {
+        header: "Updated At",
         cell: ({ row }) => (
-          <Chip
-            variant="tonal"
-            label={payableStatusLabel(row.original.expertPayableStatus)}
-            size="small"
-            color={payableStatusColor(row.original.expertPayableStatus)}
-            className="capitalize"
-          />
+          <Typography>{formattedDate(row.original.updatedAt)}</Typography>
         ),
       }),
     ],
     [ability, loadingId, router]
   );
 
-  // Compute totals for footer
-  const totals = useMemo(() => {
-    return {
-      totalPayableAmount: data.reduce(
-        (sum, item) => sum + (Number(item.totalPayableAmount) || 0),
-        0
-      ),
-      bookingCount: data.reduce(
-        (sum, item) => sum + (Number(item.bookingCount) || 0),
-        0
-      ),
-    };
-  }, [data]);
-
   const table = useReactTable({
     data,
     columns,
-    // state: {
-    //   sorting,
-    //   pagination,
-    // },
-    // Server-side pagination - disabled but kept for structure
-    manualPagination: false,
-    manualSorting: false,
-    pageCount: -1, // Indicates unknown/unlimited pages
+    state: {
+      sorting,
+      pagination,
+    },
+    // Server-side pagination
+    manualPagination: true,
+    manualSorting: true,
+    pageCount: paginationMeta.totalPages,
     onPaginationChange: setPagination,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
@@ -361,28 +336,26 @@ const ListTable = () => {
       <Card>
         <CardHeader title="Payout List" className="pbe-4" />
         <TableFilters filters={filters} onFiltersChange={handleFiltersChange} />
+        <div className="flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4">
+          <CustomTextField
+            select
+            value={pagination.pageSize}
+            onChange={(e) =>
+              setPagination((prev) => ({
+                ...prev,
+                pageSize: Number(e.target.value),
+                pageIndex: 0,
+              }))
+            }
+            className="max-sm:is-full sm:is-[70px]"
+          >
+            <MenuItem value="10">10</MenuItem>
+            <MenuItem value="25">25</MenuItem>
+            <MenuItem value="50">50</MenuItem>
+            <MenuItem value="100">100</MenuItem>
+          </CustomTextField>
+        </div>
         <div className="overflow-x-auto">
-          <div className="sm:flex sm:justify-between items-center px-4 pb-2 gap-2">
-            <p className="text-lg">Total to be paid: {totals.totalPayableAmount.toLocaleString()} ({totals.bookingCount.toLocaleString()})</p>
-            <div>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handlePayout}
-                disabled={paymentProcessing || totals.totalPayableAmount === 0}
-              >
-                {paymentProcessing ? (
-                  <div className="flex items-center">
-                    <LoaderIcon size={16} />
-                    <span className="ml-2">Processing...</span>
-                  </div>
-                ) : (
-                  "Process Payout"
-                )}
-              </Button>
-            </div>
-
-          </div>
           <table className={tableStyles.table}>
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
@@ -443,32 +416,51 @@ const ListTable = () => {
                 </tr>
               </tbody>
             ) : (
-              <>
-                <tbody>
-                  {table.getRowModel().rows.map((row) => {
-                    return (
-                      <tr
-                        key={row.id}
-                        className={classnames({
-                          selected: row.getIsSelected(),
-                        })}
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </>
+              <tbody>
+                {table.getRowModel().rows.map((row) => {
+                  return (
+                    <tr
+                      key={row.id}
+                      className={classnames({
+                        selected: row.getIsSelected(),
+                      })}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
             )}
           </table>
         </div>
+
+        <TablePagination
+          component={() => (
+            <TablePaginationComponent
+              table={table}
+              totalCount={paginationMeta.totalCount}
+            />
+          )}
+          count={paginationMeta.totalCount}
+          rowsPerPage={pagination.pageSize}
+          page={pagination.pageIndex}
+          onPageChange={(_, page) => {
+            setPagination((prev) => ({ ...prev, pageIndex: page }));
+          }}
+          onRowsPerPageChange={(e) => {
+            setPagination({
+              pageIndex: 0,
+              pageSize: Number(e.target.value),
+            });
+          }}
+        />
       </Card>
     </ProtectedRouteURL>
   );

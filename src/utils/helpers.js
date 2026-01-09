@@ -252,6 +252,25 @@ export const menuPositionColor = (popular) => {
   }
 };
 
+export const stripeAccountStatusLabel = (popular) => {
+  switch (popular) {
+    case true:
+      return "Verified";
+    default:
+      return "Pending";
+  }
+};
+
+// 👉 Contact Color
+export const stripeAccountStatusColor = (popular) => {
+  switch (popular) {
+    case true:
+      return "success";
+    default:
+      return "warning";
+  }
+};
+
 // 👉 Format Time
 export const timeFormat = (time24h) => {
   let [hours, minutes] = time24h.split(":");
