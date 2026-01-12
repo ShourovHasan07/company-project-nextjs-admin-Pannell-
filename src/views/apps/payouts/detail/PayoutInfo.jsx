@@ -14,7 +14,7 @@ import Button from "@mui/material/Button";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 
-import { transactionStatusLabel, transactionStatusColor } from "@/utils/helpers";
+import { payoutStatusLabel, payoutStatusColor } from "@/utils/helpers";
 import { formattedDate } from "@/utils/formatters";
 
 import pageApiHelper from "@/utils/pageApiHelper";
@@ -85,9 +85,9 @@ const PayoutInfo = () => {
                     <td className="border px-4 py-2 text-center">
                       <Chip
                         variant="tonal"
-                        label={transactionStatusLabel(payout.status)}
+                        label={payoutStatusLabel(payout.status)}
                         size="small"
-                        color={transactionStatusColor(payout.status)}
+                        color={payoutStatusColor(payout.status)}
                         className="capitalize"
                       />
                     </td>

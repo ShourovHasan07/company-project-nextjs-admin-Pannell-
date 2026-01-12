@@ -139,16 +139,9 @@ const VerticalMenu = ({ scrollMenu }) => {
 
             {/* Bookings */}
             {ability.can('read', 'Booking') && (
-              <>
-                <MenuItem href="/bookings" icon={<i className="tabler-brand-booking" />}>
-                  Bookings
-                </MenuItem>
-
-                <SubMenu label="Expert Payouts" icon={<i className="tabler-transaction-dollar" />}>
-                  <MenuItem href="/expert-payouts/create">New Payout</MenuItem>
-                  <MenuItem href="/expert-payouts">Payout List</MenuItem>
-                </SubMenu>
-              </>
+              <MenuItem href="/bookings" icon={<i className="tabler-brand-booking" />}>
+                Bookings
+              </MenuItem>
             )}
 
             {/* Transactions */}
@@ -156,6 +149,13 @@ const VerticalMenu = ({ scrollMenu }) => {
               <MenuItem href="/transactions" icon={<i className="tabler-currency-dollar" />}>
                 Transactions
               </MenuItem>
+            )}
+
+            {ability.can('read', 'Transaction') && (
+              <SubMenu label="Expert Payouts" icon={<i className="tabler-transaction-dollar" />}>
+                <MenuItem href="/expert-payouts/create">New Payout</MenuItem>
+                <MenuItem href="/expert-payouts">Payout List</MenuItem>
+              </SubMenu>
             )}
 
             {/* Pages */}

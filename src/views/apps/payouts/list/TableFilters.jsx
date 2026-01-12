@@ -11,13 +11,9 @@ import MenuItem from "@mui/material/MenuItem";
 // Component Imports
 import CustomTextField from "@core/components/mui/TextField";
 
+import { PAYOUT_STATUS } from "@configs/constants";
+
 const TableFilters = ({ filters, onFiltersChange }) => {
-  const acStatus = [
-    { value: 'all', title: 'All' },
-    { value: 'pending', title: 'Pending' },
-    { value: 'inprogress', title: 'Inprogress' },
-    { value: 'transferred', title: 'Transferred' },
-  ]
 
   // Handle individual filter changes
   const handleSearchChange = useCallback(
@@ -60,9 +56,10 @@ const TableFilters = ({ filters, onFiltersChange }) => {
               select: { displayEmpty: true },
             }}
           >
-            {acStatus?.map((st) => (
-              <MenuItem key={st.value} value={st.value}>
-                {st.title}
+            <MenuItem value="all">All</MenuItem>
+            {PAYOUT_STATUS?.map((st) => (
+              <MenuItem key={st.key} value={st.key}>
+                {st.value}
               </MenuItem>
             ))}
           </CustomTextField>

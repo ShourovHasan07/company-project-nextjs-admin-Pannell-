@@ -271,6 +271,41 @@ export const stripeAccountStatusColor = (popular) => {
   }
 };
 
+//pending, inprogress, transferred, partial_transferred, failed,
+export const payoutStatusLabel = (status) => {
+  switch (status) {
+    case "failed":
+      return "Failed";
+    case "partial_transferred":
+      return "Partial Transferred";
+    case "transferred":
+      return "Transferred";
+    case "inprogress":
+      return "Paid";
+    case "pending":
+      return "Pending";
+    default:
+      return String(status);
+  }
+};
+
+export const payoutStatusColor = (status) => {
+  switch (status) {
+    case "failed":
+      return "error";
+    case "partial_transferred":
+      return "primary";
+    case "transferred":
+      return "success";
+    case "inprogress":
+      return "info";
+    case "pending":
+      return "warning";
+    default:
+      return "default";
+  }
+};
+
 // 👉 Format Time
 export const timeFormat = (time24h) => {
   let [hours, minutes] = time24h.split(":");

@@ -41,7 +41,7 @@ import CustomTextField from "@core/components/mui/TextField";
 import LoaderIcon from "@/components/common/Loader";
 
 // Util Imports
-import { transactionStatusLabel, transactionStatusColor } from "@/utils/helpers";
+import { payoutStatusLabel, payoutStatusColor } from "@/utils/helpers";
 
 // Style Imports
 import tableStyles from "@core/styles/table.module.css";
@@ -238,7 +238,7 @@ const ListTable = () => {
         header: "Action",
         cell: ({ row }) => (
           <div className="flex items-center">
-            {ability.can("read", "Booking") && (
+            {ability.can("read", "Transaction") && (
               <Tooltip title="Detail">
                 <IconButton
                   onClick={() => {
@@ -273,7 +273,7 @@ const ListTable = () => {
         header: "Total Amount",
         cell: ({ row }) => (
           <Typography className="text-center w-full block">
-            {row.original.totalAmount}
+            <span className="font-bold">{row.original.totalAmount}</span> ({row.original?.payoutItems?.length || 0})
           </Typography>
         ),
       }),
@@ -283,9 +283,9 @@ const ListTable = () => {
           <div className="flex items-center gap-3 text-center">
             <Chip
               variant="tonal"
-              label={transactionStatusLabel(row.original.status)}
+              label={payoutStatusLabel(row.original.status)}
               size="small"
-              color={transactionStatusColor(row.original.status)}
+              color={payoutStatusColor(row.original.status)}
               className="capitalize"
             />
           </div>
@@ -330,8 +330,8 @@ const ListTable = () => {
 
   return (
     <ProtectedRouteURL
-      actions={["read", "update", "create", "delete"]}
-      subject="Booking"
+      actions={["read"]}
+      subject="Transaction"
     >
       <Card>
         <CardHeader title="Payout List" className="pbe-4" />

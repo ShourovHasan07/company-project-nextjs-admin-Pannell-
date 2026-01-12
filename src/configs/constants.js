@@ -39,12 +39,20 @@ const TRANSACTION_STATUS = [
 
 const PAYOUT_STATUS = [
   {
-    key: "unpaid",
-    value: "Unpaid",
+    key: "pending",
+    value: "Pending",
   },
   {
-    key: "paid",
-    value: "Paid",
+    key: "inprogress",
+    value: "Inprogress",
+  },
+  {
+    key: "transferred",
+    value: "Transferred",
+  },
+  {
+    key: "partial_transferred",
+    value: "Partial Transferred",
   }
 ];
 

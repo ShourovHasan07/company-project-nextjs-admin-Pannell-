@@ -31,7 +31,8 @@ import {
 import LoaderIcon from "@/components/common/Loader";
 import ConfirmDisbursementDialog from "@components/dialogs/ConfirmDisbursementDialog";
 
-import { transactionStatusLabel, transactionStatusColor } from "@/utils/helpers";
+import { payoutStatusLabel, payoutStatusColor } from "@/utils/helpers";
+import { formattedDate } from "@/utils/formatters";
 
 import pageApiHelper from "@/utils/pageApiHelper";
 
@@ -247,7 +248,7 @@ const ListTable = () => {
       columnHelper.accessor("stripeAccountId", {
         header: "Account No",
         cell: ({ row }) => (
-          <Typography className="text-wrap w-[200px]">
+          <Typography className="text-wrap">
             {row.original.stripeAccountId}
           </Typography>
         ),
@@ -255,16 +256,8 @@ const ListTable = () => {
       columnHelper.accessor("amount", {
         header: "Amount",
         cell: ({ row }) => (
-          <Typography className="text-wrap w-[200px]">
-            {row.original.amount}
-          </Typography>
-        ),
-      }),
-      columnHelper.accessor("bookingCount", {
-        header: "Total Booking",
-        cell: ({ row }) => (
-          <Typography className="text-wrap w-[200px]">
-            {row.original.bookingCount}
+          <Typography className="text-wrap">
+            {row.original.amount} ({row.original.bookingCount})
           </Typography>
         ),
       }),
@@ -274,14 +267,23 @@ const ListTable = () => {
           <div className="flex items-center gap-3">
             <Chip
               variant="tonal"
-              label={transactionStatusLabel(row.original.status)}
+              label={payoutStatusLabel(row.original.status)}
               size="small"
-              color={transactionStatusColor(row.original.status)}
+              color={payoutStatusColor(row.original.status)}
               className="capitalize"
             />
           </div>
         ),
-      })
+      }),
+      columnHelper.accessor("stripeTransferId", {
+        header: "Transferred ID",
+        cell: ({ row }) => (
+          <Typography className="text-wrap flex flex-col gap-1">
+            <span>{row.original.stripeTransferId}</span>
+            <span className="text-xs">{row.original?.disbursedAt ? formattedDate(row.original.disbursedAt) : ''}</span>
+          </Typography>
+        ),
+      }),
     ],
     []
   );
