@@ -30,6 +30,7 @@ import {
 
 import LoaderIcon from "@/components/common/Loader";
 import ConfirmDisbursementDialog from "@components/dialogs/ConfirmDisbursementDialog";
+import DisbursementFailedDialog from "@components/dialogs/DisbursementFailedDialog";
 
 import { payoutStatusLabel, payoutStatusColor } from "@/utils/helpers";
 import { formattedDate } from "@/utils/formatters";
@@ -85,11 +86,17 @@ const ListTable = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   // Loader state for actions
-  const [loadingId, setLoadingId] = useState(null);
+  const [loadingProcess, setLoadingProcess] = useState(false);
 
   const [dialogOpen, setDialogOpen] = useState({
     open: false,
     id: null,
+  });
+
+  const [failedDialogOpen, setFailedDialogOpen] = useState({
+    open: false,
+    text: null,
+    account_no: null,
   });
 
   // Build query params for API
@@ -177,6 +184,8 @@ const ListTable = () => {
 
   const handleDisbursement = async (itemId) => {
     try {
+      setLoadingProcess(true);
+
       const endpoint = `expert-payouts/${id}/payments/${itemId}/disburse`;
 
       // call the delete API
@@ -200,6 +209,7 @@ const ListTable = () => {
       // Show error in toast
       toast.error(error.message);
     } finally {
+      setLoadingProcess(false);
 
       setDialogOpen((prevState) => ({
         ...prevState,
@@ -214,7 +224,7 @@ const ListTable = () => {
       columnHelper.accessor("action", {
         header: "Action",
         cell: ({ row }) => (
-          row.original.status === 'pending' && (<div className="text-wrap">
+          ['pending', 'failed'].includes(row.original.status) && (<div className="text-wrap">
             <Tooltip title="Disburse Payment" arrow placement="top">
               <IconButton
                 onClick={() =>
@@ -264,7 +274,7 @@ const ListTable = () => {
       columnHelper.accessor("status", {
         header: "Status",
         cell: ({ row }) => (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             <Chip
               variant="tonal"
               label={payoutStatusLabel(row.original.status)}
@@ -272,6 +282,22 @@ const ListTable = () => {
               color={payoutStatusColor(row.original.status)}
               className="capitalize"
             />
+
+            {row.original.status == 'failed' && (
+              <IconButton
+                onClick={() =>
+                  setFailedDialogOpen((prevState) => ({
+                    ...prevState,
+                    open: !prevState.open,
+                    text: row.original.failedReason,
+                    account_no: row.original.stripeAccountId,
+                  }))
+                }
+                className="outline"
+              >
+                <i className="tabler-eye text-info" />
+              </IconButton>
+            )}
           </div>
         ),
       }),
@@ -428,6 +454,19 @@ const ListTable = () => {
         handleDisbursement={() => {
           handleDisbursement(dialogOpen.id);
         }}
+        loadingProcess={loadingProcess}
+      />
+
+      <DisbursementFailedDialog
+        dialogData={failedDialogOpen}
+        handleCloseDialog={() =>
+          setFailedDialogOpen((prevState) => ({
+            ...prevState,
+            open: !prevState.open,
+            text: null,
+            account_no: null,
+          }))
+        }
       />
     </>
   );

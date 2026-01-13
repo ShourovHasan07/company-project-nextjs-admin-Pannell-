@@ -7,11 +7,12 @@ import Dialog from "@mui/material/Dialog";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
+import CircularProgress from '@mui/material/CircularProgress'
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
 const ConfirmDisbursementDialog = (props) => {
-  const { dialogData, handleCloseDialog, handleDisbursement } = props;
+  const { dialogData, handleCloseDialog, handleDisbursement, loadingProcess } = props;
 
   // Hooks
   const theme = useTheme();
@@ -38,12 +39,13 @@ const ConfirmDisbursementDialog = (props) => {
       </DialogContent>
 
       <DialogActions className="dialog-actions-dense justify-center pbs-0 sm:pbe-16 sm:pli-16">
-        <Button variant="contained" color="error" onClick={handleCloseDialog}>
+        <Button disabled={loadingProcess} variant="contained" color="error" onClick={handleCloseDialog}>
           No
         </Button>
 
-        <Button variant="contained" color="success" onClick={handleDisbursement}>
-          Yes Disburse
+        <Button disabled={loadingProcess} className="flex items-center gap-2" variant="contained" color="success" onClick={handleDisbursement}>
+          <span>Yes Disburse</span>
+          {loadingProcess && <CircularProgress color="white" size='1rem' />}
         </Button>
       </DialogActions>
     </Dialog>
