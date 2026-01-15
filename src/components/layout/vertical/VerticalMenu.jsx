@@ -137,6 +137,14 @@ const VerticalMenu = ({ scrollMenu }) => {
               </MenuItem>
             )}
 
+
+            {/* pricingUpdatade */}
+            {ability.can('read', 'Pricing') && (
+              <MenuItem href="/pricing" icon={<i className="tabler-user" />}>
+                Pricing 
+              </MenuItem>
+            )}
+
             {/* Bookings */}
             {ability.can('read', 'Booking') && (
               <MenuItem href="/bookings" icon={<i className="tabler-brand-booking" />}>
