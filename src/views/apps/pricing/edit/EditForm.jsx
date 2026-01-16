@@ -1,8 +1,7 @@
 "use client";
 
 // React Imports
-import { useEffect, useRef, useState } from "react";
-
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -14,44 +13,31 @@ import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
-import MenuItem from "@mui/material/MenuItem";
 
 // Third-party Imports
 import { toast } from "react-toastify";
 import { Controller, useForm } from "react-hook-form";
-
-// Components Imports
 import { z } from "zod";
-
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { useSession } from "next-auth/react";
 
+// Components Imports
 import CustomTextField from "@core/components/mui/TextField";
-
 import pageApiHelper from "@/utils/pageApiHelper";
 
-// Zod Imports
-
+// ================= ZOD SCHEMA =================
 const schema = z.object({
   title: z.string().min(1, "Title is required"),
   price: z.coerce.number().min(1, "Price is required"),
   time: z.coerce.number().min(1, "Time is required"),
   subtitle: z.string().optional(),
-  status: z.boolean(),
-  mostPopular: z.boolean(),
+  status: z.boolean().default(false),
+  mostPopular: z.boolean().default(false),
 });
 
-
-
+// ================= COMPONENT =================
 const EditForm = ({ pricing }) => {
-
-
- // console.log('priceing props,:',pricing)
-
-
   const router = useRouter();
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data: session } = useSession();
@@ -61,213 +47,170 @@ const EditForm = ({ pricing }) => {
     control,
     handleSubmit,
     formState: { errors },
-    setError,
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      ...pricing,
-      mostPopular: pricing?.mostPopular || "",
+      title: pricing?.title || "",
+      price: pricing?.price || "",
+      time: pricing?.time || "",
+      subtitle: pricing?.subtitle || "",
+      status: Boolean(pricing?.status),
+      mostPopular: Boolean(pricing?.mostPopular),
     },
   });
 
-  // form submission
-const onSubmit = async (formData) => {
-  setIsSubmitting(true);
+  // ================= SUBMIT =================
+  const onSubmit = async (formData) => {
+    setIsSubmitting(true);
 
-  try {
-    const form = new FormData();
+    try {
+      const form = new FormData();
+      form.append("title", formData.title);
+      form.append("price", String(formData.price));
+      form.append("time", String(formData.time));
+      form.append("subtitle", formData.subtitle || "");
+      form.append("status", String(formData.status));
+      form.append("mostPopular", String(formData.mostPopular));
 
-    form.append("title", formData.title);
-    form.append("price", formData.price.toString());
-    form.append("time", formData.time.toString());
-    form.append("subtitle", formData.subtitle || "");
-    form.append("mostPopular", formData.mostPopular ? "true" : "false");
-    form.append("status", formData.status ? "true" : "false");
+      const res = await pageApiHelper.put(
+        `pricing/${pricing.id}`,
+        form,
+        token
+      );
 
-    const res = await pageApiHelper.put(
-      `pricing/${pricing.id}`,
-      form,
-      token
-    );
-
-    if (res?.data?.success) {
-      toast.success("Pricing updated successfully");
-      router.push("/pricing");
+      if (res?.data?.success) {
+        toast.success("Pricing updated successfully");
+        router.push("/pricing");
+      }
+    } catch (error) {
+      toast.error("Update failed");
+    } finally {
+      setIsSubmitting(false);
     }
-  } catch (err) {
-    toast.error("Update failed");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
-
+  // ================= UI =================
   return (
     <Card>
       <CardHeader title="Pricing Info" />
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={{ md: 6 }}>
+          <Grid container spacing={6}>
             <Grid size={{ md: 6 }}>
-             
-
+              {/* TITLE */}
               <Controller
                 name="title"
                 control={control}
-                rules={{ required: true }}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
                     fullWidth
-                    className="mb-4"
                     label="Title"
-                    placeholder="Title"
-                    {...(errors.name && {
-                      error: true,
-                      helperText: errors.name.message,
-                    })}
+                    className="mb-4"
+                    error={!!errors.title}
+                    helperText={errors.title?.message}
                   />
                 )}
               />
+
+              {/* PRICE */}
               <Controller
                 name="price"
                 control={control}
-                rules={{ required: true }}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
+                    type="number"
                     fullWidth
-                    className="mb-4"
                     label="Price"
-                    placeholder="price"
-                    {...(errors.name && {
-                      error: true,
-                      helperText: errors.name.message,
-                    })}
+                    className="mb-4"
+                    error={!!errors.price}
+                    helperText={errors.price?.message}
                   />
                 )}
               />
 
+              {/* TIME */}
               <Controller
                 name="time"
                 control={control}
-                rules={{ required: true }}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
+                    type="number"
                     fullWidth
-                    
-                    className="mb-4"
                     label="Time"
-                    placeholder="Time"
-                    {...(errors.email && {
-                      error: true,
-                      helperText: errors.email.message,
-                    })}
+                    className="mb-4"
+                    error={!!errors.time}
+                    helperText={errors.time?.message}
                   />
                 )}
               />
 
-              {/* <Controller
-                name="mostPopular"
-                control={control}
-                rules={{ required: false }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    className="mb-4"
-                    label="mostPopular"
-                    placeholder="mostPopular"
-                    {...(errors.phone && {
-                      error: true,
-                      helperText: errors.mostPopular.message,
-                    })}
-                  />
-                )}
-              /> */}
-
+              {/* SUBTITLE */}
               <Controller
                 name="subtitle"
                 control={control}
-                rules={{ required: false }}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
                     fullWidth
+                    label="Subtitle"
                     className="mb-4"
-                    label="subtitle"
-                    placeholder="subtitle"
-                    {...(errors.phone && {
-                      error: true,
-                      helperText: errors.subtitle.message,
-                    })}
                   />
                 )}
               />
 
+              {/* STATUS */}
               <Controller
                 name="status"
                 control={control}
-                render={({ field }) => {
-                  return (
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={Boolean(field.value)}
-                          onChange={(e) => field.onChange(e.target.checked)}
-                        />
-                      }
-                      label="Active"
-                    />
-                  );
-                }}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      />
+                    }
+                    label="Active"
+                  />
+                )}
               />
 
-             <Controller
+              {/* MOST POPULAR */}
+              <Controller
                 name="mostPopular"
                 control={control}
-                render={({ field }) => {
-                  return (
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={Boolean(field.value)}
-                          onChange={(e) => field.onChange(e.target.checked)}
-                        />
-                      }
-                      label="MostPopular"
-                    />
-                  );
-                }}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(e) => field.onChange(e.target.checked)}
+                      />
+                    }
+                    label="Most Popular"
+                  />
+                )}
               />
-
-
-
-
             </Grid>
 
-            <Grid size={{ md: 6 }}></Grid>
-
-            <Grid size={{ xs: 12 }} className="flex gap-4">
+            {/* BUTTONS */}
+            <Grid size={{ xs: 12 }} className="flex gap-4 mt-4">
               <Button
-                variant="contained"
                 type="submit"
+                variant="contained"
                 disabled={isSubmitting}
-                endIcon={
-                  isSubmitting ? (
-                    <i className="tabler-rotate-clockwise-2 motion-safe:animate-spin" />
-                  ) : null
-                }
               >
-                Submit
+                {isSubmitting ? "Submitting..." : "Submit"}
               </Button>
 
               <Button
                 variant="tonal"
                 color="error"
                 component={Link}
-                href={"/pricing"}
+                href="/pricing"
               >
                 Cancel
               </Button>
