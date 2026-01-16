@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState } from "react";
+
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -25,7 +26,7 @@ import { useSession } from "next-auth/react";
 import CustomTextField from "@core/components/mui/TextField";
 import pageApiHelper from "@/utils/pageApiHelper";
 
-//  ZOD SCHEMA 
+//  ZOD SCHEMA
 const schema = z.object({
   title: z.string().min(1, "Title is required"),
   price: z.coerce.number().min(1, "Price is required"),
@@ -35,7 +36,7 @@ const schema = z.object({
   mostPopular: z.boolean().default(false),
 });
 
-//  COMPONENT 
+//  COMPONENT
 const EditForm = ({ pricing }) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,57 +51,47 @@ const EditForm = ({ pricing }) => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      title: pricing?.title || "",
-      price: pricing?.price || "",
-      time: pricing?.time || "",
-      subtitle: pricing?.subtitle || "",
-      status: Boolean(pricing?.status),
-      mostPopular: Boolean(pricing?.mostPopular),
+      ...pricing,
     },
   });
 
-  //SUBMIT 
- const onSubmit = async (formData) => {
+  //SUBMIT
+  const onSubmit = async (formData) => {
+    setIsSubmitting(true);
 
-  //console.log("formData", formData);
+    try {
+      const res = await pageApiHelper.put(
+        `pricing/${pricing.id}`,
+        {
+          title: formData.title,
+          subtitle: formData.subtitle,
+          price: formData.price,
+          time: formData.time,
+          status: formData.status.toString(),
+          mostPopular: formData.mostPopular.toString(),
+        },
+        token
+      );
 
-
-  setIsSubmitting(true);
-
-  try {
-    const res = await pageApiHelper.put(
-      `pricing/${pricing.id}`,
-      {
-        title: formData.title,
-        price: formData.price,
-        time: formData.time,
-        subtitle: formData.subtitle,
-        status: formData.status,
-        mostPopular: formData.mostPopular,
-      },
-      token
-    );
-
-    if (res?.data?.success) {
-      toast.success("Pricing updated successfully");
-      router.push("/pricing");
+      if (res?.data?.success) {
+        toast.success("Pricing updated successfully");
+        router.push("/pricing");
+      }
+    } catch (error) {
+      toast.error("Update failed");
+    } finally {
+      setIsSubmitting(false);
     }
-  } catch (error) {
-    toast.error("Update failed");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
 
-  
   return (
     <Card>
       <CardHeader title="Pricing Info" />
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={6}>
-            <Grid size={{ md: 6 }}>
+          <Grid container>
+            <Grid size={{ md: 12 }}>
               {/* TITLE */}
               <Controller
                 name="title"
@@ -113,40 +104,6 @@ const EditForm = ({ pricing }) => {
                     className="mb-4"
                     error={!!errors.title}
                     helperText={errors.title?.message}
-                  />
-                )}
-              />
-
-              {/* PRICE */}
-              <Controller
-                name="price"
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    type="number"
-                    fullWidth
-                    label="Price"
-                    className="mb-4"
-                    error={!!errors.price}
-                    helperText={errors.price?.message}
-                  />
-                )}
-              />
-
-              {/* TIME */}
-              <Controller
-                name="time"
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    type="number"
-                    fullWidth
-                    label="Time"
-                    className="mb-4"
-                    error={!!errors.time}
-                    helperText={errors.time?.message}
                   />
                 )}
               />
@@ -164,40 +121,80 @@ const EditForm = ({ pricing }) => {
                   />
                 )}
               />
-
-              {/* STATUS */}
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
+              <Grid container spacing={{ md: 4 }}>
+                <Grid size={{ md: 3, sm: 6, xs: 12 }}>
+                  <Controller
+                    name="price"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        type="number"
+                        fullWidth
+                        label="Price"
+                        className="mb-4 sm:mb-0"
+                        error={!!errors.price}
+                        helperText={errors.price?.message}
                       />
-                    }
-                    label="Active"
+                    )}
                   />
-                )}
-              />
+                </Grid>
 
-              {/* MOST POPULAR */}
-              <Controller
-                name="mostPopular"
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
+                <Grid size={{ md: 3, sm: 6, xs: 12 }}>
+                  {/* TIME */}
+                  <Controller
+                    name="time"
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        type="number"
+                        fullWidth
+                        label="Time"
+                        className="mb-4 sm:mb-0"
+                        error={!!errors.time}
+                        helperText={errors.time?.message}
                       />
-                    }
-                    label="Most Popular"
+                    )}
                   />
-                )}
-              />
+                </Grid>
+                <Grid size={{ md: 3, sm: 6 }} className="flex items-end">
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                        }
+                        label="Active"
+                      />
+                    )}
+                  />
+                </Grid>
+                <Grid size={{ md: 3, sm: 6 }} className="flex items-end">
+                  <Controller
+                    name="mostPopular"
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={field.value}
+                            onChange={(e) => field.onChange(e.target.checked)}
+                          />
+                        }
+                        label="Most Popular"
+                      />
+                    )}
+                  />
+                </Grid>
+
+              </Grid>
+
             </Grid>
 
             {/* BUTTONS */}
@@ -222,7 +219,7 @@ const EditForm = ({ pricing }) => {
           </Grid>
         </form>
       </CardContent>
-    </Card>
+    </Card >
   );
 };
 

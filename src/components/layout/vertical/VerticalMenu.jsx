@@ -137,14 +137,6 @@ const VerticalMenu = ({ scrollMenu }) => {
               </MenuItem>
             )}
 
-
-            {/* pricingUpdatade */}
-            {ability.can('read', 'Pricing') && (
-              <MenuItem href="/pricing" icon={<i className="tabler-device-mobile-dollar" />}> 
-                Pricing 
-              </MenuItem>
-            )}
-
             {/* Bookings */}
             {ability.can('read', 'Booking') && (
               <MenuItem href="/bookings" icon={<i className="tabler-brand-booking" />}>
@@ -166,6 +158,13 @@ const VerticalMenu = ({ scrollMenu }) => {
               </SubMenu>
             )}
 
+            {ability.can('read', 'Faq') && (
+              <SubMenu label="FAQs" icon={<i className="tabler-settings-question" />}>
+                <MenuItem href="/faqs">FAQ List</MenuItem>
+                <MenuItem href="/faqs/categories">FAQ Categories</MenuItem>
+              </SubMenu>
+            )}
+
             {/* Pages */}
             {(ability.can('create', 'Page') || ability.can('read', 'Page')) && (
               <SubMenu label="Pages" icon={<i className="tabler-brand-pagekit" />}>
@@ -181,6 +180,13 @@ const VerticalMenu = ({ scrollMenu }) => {
             {ability.can('menu-manage', 'Miscellaneous') && (
               <MenuItem href="/menus" icon={<i className="tabler-menu-2" />}>
                 Menus
+              </MenuItem>
+            )}
+
+            {/* pricing */}
+            {ability.can('read', 'Pricing') && (
+              <MenuItem href="/pricing" icon={<i className="tabler-device-mobile-dollar" />}>
+                Pricing
               </MenuItem>
             )}
 

@@ -4,7 +4,7 @@ import Grid from "@mui/material/Grid2";
 // Component Imports
 import ListTable from "./ListTable";
 
-const UsersList = () => {
+const PricingList = () => {
   return (
     <Grid container>
       <Grid size={{ xs: 12 }}>
@@ -14,4 +14,4 @@ const UsersList = () => {
   );
 };
 
-export default UsersList;
+export default PricingList;

@@ -2,16 +2,16 @@
 import Grid from "@mui/material/Grid2";
 
 // Component Imports
- import PricingDetail from "./PricingDetail"
+import ListTable from "./ListTable";
 
-const PricingDetails = ({ pricing }) => {
+const List = ({ tData }) => {
   return (
     <Grid container>
       <Grid size={{ xs: 12 }}>
-        <PricingDetail pricing={pricing}  />
+        <ListTable tableData={tData} />
       </Grid>
     </Grid>
   );
 };
 
-export default PricingDetails;
+export default List;

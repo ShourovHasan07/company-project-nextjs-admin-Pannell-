@@ -1,33 +1,28 @@
 // Next Imports
 import { getServerSession } from "next-auth/next";
 
-import Grid from "@mui/material/Grid2";
-
 import { authOptions } from "@/libs/auth";
 
 import pageApiHelper from "@/utils/pageApiHelper";
 
-import PricingDetails from "@/views/apps/pricing/userDetail";
+// Component Imports
+import Detail from "@/views/apps/faqs/detail/Detail";
 
-const getUserData = async (id) => {
+const getPageData = async (id) => {
   // Vars
   const session = await getServerSession(authOptions);
 
-  if (session.accessToken) {
+  if (session?.accessToken) {
     try {
       // Fetching the categories data
       const result = await pageApiHelper.get(
-
-
-        `pricing/${id}`,
-
-        
+        `faqs/${id}`,
         {},
         session.accessToken,
       );
 
-      if (result.success && result?.data?.data) {
-        return result.data.data;
+      if (result.success) {
+        return result.data;
       }
 
       return null;
@@ -42,19 +37,16 @@ const getUserData = async (id) => {
 };
 
 export const metadata = {
-  title: "User Detail's - AskValor",
+  title: "Faq Detail - AskValor",
 };
 
-const UserApp = async ({ params }) => {
+const ExpertView = async ({ params }) => {
+  // Vars
   const { id } = await params;
-  const res = await getUserData(id);
-  const pricing = res?.pricing || [];
 
-  
+  const { data } = await getPageData(id);
 
-  return <PricingDetails pricing={pricing} />;
-
-  
+  return <Detail faq={data?.faq} />;
 };
 
-export default UserApp;
+export default ExpertView;
