@@ -53,8 +53,6 @@ export async function GET(request, { params }) {
   }
 }
 
-
-
 export async function PUT(request, { params }) {
   const token = request.headers.get("authorization");
 
@@ -66,7 +64,7 @@ export async function PUT(request, { params }) {
   }
 
   try {
-    const { id } = params;
+    const { id } = await params;
 
     if (!id || !/^\d+$/.test(id)) {
       return NextResponse.json(
@@ -75,7 +73,7 @@ export async function PUT(request, { params }) {
       );
     }
 
-    // JSON 
+    // JSON
     const body = await request.json();
 
     const response = await routeApiHelper.put(
@@ -86,7 +84,7 @@ export async function PUT(request, { params }) {
 
     if (!response.success) {
       return NextResponse.json(
-        { success: false, message: "Backend update failed" },
+        { success: false, message: "Pricing update failed" },
         { status: 500 }
       );
     }

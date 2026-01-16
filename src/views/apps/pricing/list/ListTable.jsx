@@ -84,7 +84,7 @@ const ListTable = () => {
   // Pagination state
   const [pagination, setPagination] = useState({
     pageIndex: 0,
-    pageSize: 10,
+    pageSize: 50,
   });
 
   const [paginationMeta, setPaginationMeta] = useState({
@@ -230,55 +230,19 @@ const ListTable = () => {
         cell: ({ row }) => (
           <div className="flex items-center">
             {ability.can("read", "Pricing") && (
-
-              <>
-
-                <Tooltip title="Detail">
-                  <IconButton
-                    onClick={() => {
-                      const path = `/pricing/${row.original.id}`;
-                      setLoadingId(`pricing-${row.original.id}`);
-                      router.push(path);
-                    }}
-                  >
-                    {loadingId === `pricing-${row.original.id}` ? (
-                      <LoaderIcon size={17} topColor="border-t-yellow-500" />
-                    ) : (
-                      <i className="tabler-eye text-secondary" />
-                    )}
-                  </IconButton>
-                </Tooltip>
-
-
-
-                {/* edit  */}
-
-
-                <IconButton
-                  onClick={() => {
-                    const path = `/pricing/${row.original.id}/edit`;
-                    setLoadingId(`edit-${row.original.id}`);
-                    router.push(path);
-                  }}
-                >
-                  {loadingId === `edit-${row.original.id}` ? (
-                    <LoaderIcon size={17} topColor="border-t-yellow-500" />
-                  ) : (
-                    <i className="tabler-edit text-textPrimary" />
-                  )}
-                </IconButton>
-
-
-
-
-
-
-
-              </>
-
-
-
-
+              <IconButton
+                onClick={() => {
+                  const path = `/pricing/${row.original.id}/edit`;
+                  setLoadingId(`edit-${row.original.id}`);
+                  router.push(path);
+                }}
+              >
+                {loadingId === `edit-${row.original.id}` ? (
+                  <LoaderIcon size={17} topColor="border-t-yellow-500" />
+                ) : (
+                  <i className="tabler-edit text-primary" />
+                )}
+              </IconButton>
             )}
           </div>
         ),
@@ -308,13 +272,6 @@ const ListTable = () => {
           <Typography className="w-full block">{row.original.time}</Typography>
         ),
       }),
-
-      columnHelper.accessor("subtitle", {
-        header: "Subtitle",
-        cell: ({ row }) => (
-          <Typography className="w-full block">{row.original.subtitle}</Typography>
-        ),
-      }),
       columnHelper.accessor("status", {
         header: "Status",
         cell: ({ row }) => (
@@ -329,12 +286,8 @@ const ListTable = () => {
           </div>
         ),
       }),
-
-
-
-
       columnHelper.accessor("mostPopular", {
-        header: "Most Popular",
+        header: "Popular",
         cell: ({ row }) => (
           <div>
             {row.original.mostPopular ? (
@@ -347,10 +300,14 @@ const ListTable = () => {
           </div>
         ),
       }),
-
-
-
-
+      columnHelper.accessor("subtitle", {
+        header: "Subtitle",
+        cell: ({ row }) => (
+          <Typography className="text-wrap w-[250px]">
+            {row.original.subtitle || ""}
+          </Typography>
+        ),
+      }),
       columnHelper.accessor("createdAt", {
         header: "Created At",
         cell: ({ row }) => (
@@ -386,31 +343,11 @@ const ListTable = () => {
 
   return (
     <ProtectedRouteURL
-      actions={["read", "update", "create", "delete"]}
-      subject="User"
+      actions={["read", "update"]}
+      subject="Pricing"
     >
       <Card>
         <CardHeader title="Pricing List" className="pbe-4" />
-        <TableFilters filters={filters} onFiltersChange={handleFiltersChange} />
-        <div className="flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4">
-          <CustomTextField
-            select
-            value={pagination.pageSize}
-            onChange={(e) =>
-              setPagination((prev) => ({
-                ...prev,
-                pageSize: Number(e.target.value),
-                pageIndex: 0,
-              }))
-            }
-            className="max-sm:is-full sm:is-[70px]"
-          >
-            <MenuItem value="10">10</MenuItem>
-            <MenuItem value="25">25</MenuItem>
-            <MenuItem value="50">50</MenuItem>
-            <MenuItem value="100">100</MenuItem>
-          </CustomTextField>
-        </div>
         <div className="overflow-x-auto">
           <table className={tableStyles.table}>
             <thead>

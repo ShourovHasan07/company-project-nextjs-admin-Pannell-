@@ -1,7 +1,7 @@
 import PricingList from "@/views/apps/pricing/list";
 
 export const metadata = {
-  title: "pricing - AskValor",
+  title: "Pricing - AskValor",
 };
 
 const ListApp = () => {

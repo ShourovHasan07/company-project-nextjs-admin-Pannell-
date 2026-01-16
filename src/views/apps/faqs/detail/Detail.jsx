@@ -1,6 +1,8 @@
 "use client";
 
 // MUI Imports
+import Image from "next/image";
+
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid2";
 import CardHeader from "@mui/material/CardHeader";
@@ -11,26 +13,22 @@ import { activeStatusLabel, activeStatusColor } from "@/utils/helpers";
 import { formattedDate } from "@/utils/formatters";
 import NotFound from "@/components/NotFound";
 
-const UserInfo = ({ pricing }) => {
-
-
-
-
+const Detail = ({ faq }) => {
   //if 404
-  if (!pricing || Object.keys(pricing).length === 0) {
+  if (!faq || Object.keys(faq).length === 0) {
     return (
       <NotFound
         title="Client  Not Found"
         message="Sorry, we could not find the client you requested."
-        buttonLabel="Back to Client List"
-        redirectPath="/pricing"
+        buttonLabel="Back to Page"
+        redirectPath="/faqs"
       />
     );
   }
 
   return (
     <Card className="mb-4">
-      <CardHeader title="Pricing  Info" />
+      <CardHeader title="Faq Info" />
       <CardContent>
         <Grid size={{ xs: 12 }}>
           <div className="w-full overflow-x-auto">
@@ -38,46 +36,28 @@ const UserInfo = ({ pricing }) => {
               <tbody>
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">ID</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.id}</td>
+                  <td className="border px-4 py-2 w-4/5">{faq.id}</td>
                 </tr>
                 <tr className="text-left">
-                  <th className="border px-4 py-2 w-1/5">Title</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.title}</td>
+                  <th className="border px-4 py-2 w-1/5">Question</th>
+                  <td className="border px-4 py-2 w-4/5">{faq.question}</td>
                 </tr>
                 <tr className="text-left">
-                  <th className="border px-4 py-2 w-1/5">Price</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.price}</td>
+                  <th className="border px-4 py-2 w-1/5">Answer</th>
+                  <td className="border px-4 py-2 w-4/5">{faq.answer}</td>
                 </tr>
                 <tr className="text-left">
-                  <th className="border px-4 py-2 w-1/5">Time</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.time}</td>
-                </tr>
-
-               <tr className="text-left">
-  <th className="border px-4 py-2 w-1/5">Most Popular</th>
-  <td className="border px-4 py-2 w-4/5">
-    <Chip
-      variant="tonal"
-      label={pricing.mostPopular ? "Yes" : "No"}
-      size="small"
-      color={pricing.mostPopular ? "success" : "warning"}
-      className="capitalize"
-    />
-  </td>
-</tr>
-
-                <tr className="text-left">
-                  <th className="border px-4 py-2 w-1/5">Subtitle</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.subtitle}</td>
+                  <th className="border px-4 py-2 w-1/5">Category</th>
+                  <td className="border px-4 py-2 w-4/5">{faq?.faq_category.name || ''}</td>
                 </tr>
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">Status</th>
                   <td className="border px-4 py-2 w-4/5">
                     <Chip
                       variant="tonal"
-                      label={activeStatusLabel(pricing.status)}
+                      label={activeStatusLabel(faq.status)}
                       size="small"
-                      color={activeStatusColor(pricing.status)}
+                      color={activeStatusColor(faq.status)}
                       className="capitalize"
                     />
                   </td>
@@ -86,13 +66,13 @@ const UserInfo = ({ pricing }) => {
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">CreatedAt</th>
                   <td className="border px-4 py-2 w-4/5">
-                    {formattedDate(pricing.createdAt)}
+                    {formattedDate(faq.createdAt)}
                   </td>
                 </tr>
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">UpdatedAt</th>
                   <td className="border px-4 py-2 w-4/5">
-                    {formattedDate(pricing.updatedAt)}
+                    {formattedDate(faq.updatedAt)}
                   </td>
                 </tr>
               </tbody>
@@ -104,4 +84,4 @@ const UserInfo = ({ pricing }) => {
   );
 };
 
-export default UserInfo;
+export default Detail;
