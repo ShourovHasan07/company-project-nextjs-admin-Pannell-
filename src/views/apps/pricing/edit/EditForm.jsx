@@ -25,7 +25,7 @@ import { useSession } from "next-auth/react";
 import CustomTextField from "@core/components/mui/TextField";
 import pageApiHelper from "@/utils/pageApiHelper";
 
-// ================= ZOD SCHEMA =================
+//  ZOD SCHEMA 
 const schema = z.object({
   title: z.string().min(1, "Title is required"),
   price: z.coerce.number().min(1, "Price is required"),
@@ -35,7 +35,7 @@ const schema = z.object({
   mostPopular: z.boolean().default(false),
 });
 
-// ================= COMPONENT =================
+//  COMPONENT 
 const EditForm = ({ pricing }) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,37 +59,41 @@ const EditForm = ({ pricing }) => {
     },
   });
 
-  // ================= SUBMIT =================
-  const onSubmit = async (formData) => {
-    setIsSubmitting(true);
+  //SUBMIT 
+ const onSubmit = async (formData) => {
 
-    try {
-      const form = new FormData();
-      form.append("title", formData.title);
-      form.append("price", String(formData.price));
-      form.append("time", String(formData.time));
-      form.append("subtitle", formData.subtitle || "");
-      form.append("status", String(formData.status));
-      form.append("mostPopular", String(formData.mostPopular));
+  //console.log("formData", formData);
 
-      const res = await pageApiHelper.put(
-        `pricing/${pricing.id}`,
-        form,
-        token
-      );
 
-      if (res?.data?.success) {
-        toast.success("Pricing updated successfully");
-        router.push("/pricing");
-      }
-    } catch (error) {
-      toast.error("Update failed");
-    } finally {
-      setIsSubmitting(false);
+  setIsSubmitting(true);
+
+  try {
+    const res = await pageApiHelper.put(
+      `pricing/${pricing.id}`,
+      {
+        title: formData.title,
+        price: formData.price,
+        time: formData.time,
+        subtitle: formData.subtitle,
+        status: formData.status,
+        mostPopular: formData.mostPopular,
+      },
+      token
+    );
+
+    if (res?.data?.success) {
+      toast.success("Pricing updated successfully");
+      router.push("/pricing");
     }
-  };
+  } catch (error) {
+    toast.error("Update failed");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
-  // ================= UI =================
+
+  
   return (
     <Card>
       <CardHeader title="Pricing Info" />

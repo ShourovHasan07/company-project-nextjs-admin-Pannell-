@@ -140,7 +140,7 @@ const VerticalMenu = ({ scrollMenu }) => {
 
             {/* pricingUpdatade */}
             {ability.can('read', 'Pricing') && (
-              <MenuItem href="/pricing" icon={<i className="tabler-user" />}>
+              <MenuItem href="/pricing" icon={<i className="tabler-device-mobile-dollar" />}> 
                 Pricing 
               </MenuItem>
             )}

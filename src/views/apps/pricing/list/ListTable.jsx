@@ -171,14 +171,14 @@ const ListTable = () => {
         abortControllerRef.current.signal
       );
 
-       //console.log("result", result)
+      //console.log("result", result)
 
       if (result.success) {
         const usersData = result.data?.data?.pricings
 
         const paginationData = result.data?.data?.pagination || {};
 
-        
+
 
         setData(usersData);
         setPaginationMeta({
@@ -233,28 +233,28 @@ const ListTable = () => {
 
               <>
 
-              <Tooltip title="Detail">
+                <Tooltip title="Detail">
+                  <IconButton
+                    onClick={() => {
+                      const path = `/pricing/${row.original.id}`;
+                      setLoadingId(`pricing-${row.original.id}`);
+                      router.push(path);
+                    }}
+                  >
+                    {loadingId === `pricing-${row.original.id}` ? (
+                      <LoaderIcon size={17} topColor="border-t-yellow-500" />
+                    ) : (
+                      <i className="tabler-eye text-secondary" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+
+
+
+                {/* edit  */}
+
+
                 <IconButton
-                  onClick={() => {
-                    const path = `/pricing/${row.original.id}`;
-                    setLoadingId(`pricing-${row.original.id}`);
-                    router.push(path);
-                  }}
-                >
-                  {loadingId === `pricing-${row.original.id}` ? (
-                    <LoaderIcon size={17} topColor="border-t-yellow-500" />
-                  ) : (
-                    <i className="tabler-eye text-secondary" />
-                  )}
-                </IconButton>
-              </Tooltip>
-
-
-
-              {/* edit  */}
-
-
-              <IconButton
                   onClick={() => {
                     const path = `/pricing/${row.original.id}/edit`;
                     setLoadingId(`edit-${row.original.id}`);
@@ -271,14 +271,14 @@ const ListTable = () => {
 
 
 
-              
-              
-              
+
+
+
               </>
 
 
 
-              
+
             )}
           </div>
         ),
@@ -308,12 +308,7 @@ const ListTable = () => {
           <Typography className="w-full block">{row.original.time}</Typography>
         ),
       }),
-      columnHelper.accessor("mostPopular", {
-        header: "Most Popular",
-        cell: ({ row }) => (
-          <Typography className="w-full block">{row.original.mostPopular}</Typography>
-        ),
-      }),
+
       columnHelper.accessor("subtitle", {
         header: "Subtitle",
         cell: ({ row }) => (
@@ -334,6 +329,28 @@ const ListTable = () => {
           </div>
         ),
       }),
+
+
+
+
+      columnHelper.accessor("mostPopular", {
+        header: "Most Popular",
+        cell: ({ row }) => (
+          <div>
+            {row.original.mostPopular ? (
+              <Chip
+                label="Yes"
+                color="success"
+                size="small"
+              />
+            ) : null}
+          </div>
+        ),
+      }),
+
+
+
+
       columnHelper.accessor("createdAt", {
         header: "Created At",
         cell: ({ row }) => (

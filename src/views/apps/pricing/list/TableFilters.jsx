@@ -35,7 +35,7 @@ const TableFilters = ({ filters, onFiltersChange }) => {
             id="text-input-search-user"
             value={filters.search}
             onChange={handleSearchChange}
-            placeholder="Search by name, email or phone"
+            placeholder="Search by title, price or time"
             className="max-sm:is-full"
           />
         </Grid>
