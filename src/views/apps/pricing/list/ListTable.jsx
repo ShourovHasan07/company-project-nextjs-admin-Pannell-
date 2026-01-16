@@ -174,7 +174,7 @@ const ListTable = () => {
       //console.log("result", result)
 
       if (result.success) {
-        const usersData = result.data?.data?.pricings
+        const usersData = result.data?.data?.pricing
 
         const paginationData = result.data?.data?.pagination || {};
 

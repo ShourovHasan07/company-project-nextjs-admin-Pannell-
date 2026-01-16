@@ -30,7 +30,7 @@ const UserInfo = ({ pricing }) => {
 
   return (
     <Card className="mb-4">
-      <CardHeader title="Client  Info" />
+      <CardHeader title="Pricing  Info" />
       <CardContent>
         <Grid size={{ xs: 12 }}>
           <div className="w-full overflow-x-auto">
@@ -52,10 +52,20 @@ const UserInfo = ({ pricing }) => {
                   <th className="border px-4 py-2 w-1/5">Time</th>
                   <td className="border px-4 py-2 w-4/5">{pricing.time}</td>
                 </tr>
-                <tr className="text-left">
-                  <th className="border px-4 py-2 w-1/5">MostPopular</th>
-                  <td className="border px-4 py-2 w-4/5">{pricing.mostPopular}</td>
-                </tr>
+
+               <tr className="text-left">
+  <th className="border px-4 py-2 w-1/5">Most Popular</th>
+  <td className="border px-4 py-2 w-4/5">
+    <Chip
+      variant="tonal"
+      label={pricing.mostPopular ? "Yes" : "No"}
+      size="small"
+      color={pricing.mostPopular ? "success" : "warning"}
+      className="capitalize"
+    />
+  </td>
+</tr>
+
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">Subtitle</th>
                   <td className="border px-4 py-2 w-4/5">{pricing.subtitle}</td>
