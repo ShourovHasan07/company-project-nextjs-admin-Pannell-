@@ -1,13 +1,15 @@
+"use client";
+
 // MUI Imports
 import Grid from "@mui/material/Grid2";
 
 import CreateForm from "./CreateForm";
 
-const FaqsCreate = ({ createcategoriesData }) => {
+const FaqsCreate = () => {
   return (
     <Grid container>
       <Grid size={{ xs: 12 }}>
-        <CreateForm tableData={createcategoriesData} />
+        <CreateForm />
       </Grid>
     </Grid>
   );

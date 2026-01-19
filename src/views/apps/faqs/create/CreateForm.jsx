@@ -1,7 +1,7 @@
 "use client";
 
 // React Imports
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 
@@ -13,9 +13,7 @@ import Grid from "@mui/material/Grid2";
 import Button from "@mui/material/Button";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
-import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
-import IconButton from "@mui/material/IconButton";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 
@@ -41,24 +39,18 @@ const schema = z
     question: z.string().min(1, "Question field is required"),
     answer: z.string().min(1, "Answer field is required"),
     category: z.string().min(1, "Category field is required"),
-    
-   
     status: z.boolean().default(true),
   })
- 
-
-const CreateForm = ({ tableData }) => {
 
 
- 
-
-
-  // States
-  
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+const CreateForm = ({ }) => {
   // Hooks
   const router = useRouter();
+
+  // States
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const abortControllerRef = useRef(null);
 
   const {
     control,
@@ -69,13 +61,9 @@ const CreateForm = ({ tableData }) => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-     
-
-      question: "",   
-  answer: "",     
-  category: "",
-
-
+      question: "",
+      answer: "",
+      category: "",
       status: true,
     },
   });
@@ -83,6 +71,40 @@ const CreateForm = ({ tableData }) => {
   //form submission
   const { data: session } = useSession();
   const token = session?.accessToken;
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      // Cancel any previous request
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
+      // Create new abort controller for this request
+      abortControllerRef.current = new AbortController();
+
+      try {
+        const result = await pageApiHelper.get(
+          "faq-categories",
+          { pageSize: 200 },
+          token,
+          {},
+          abortControllerRef.current.signal,
+        );
+
+        if (result.success) {
+          if (result?.data?.data?.categories) {
+            setCategories(result?.data?.data?.categories);
+          }
+        }
+      } catch (error) {
+        //
+      }
+    };
+
+    if (token) {
+      fetchCategories();
+    }
+  }, [token]);
 
   const onSubmit = async (formData) => {
     setIsSubmitting(true);
@@ -95,11 +117,7 @@ const CreateForm = ({ tableData }) => {
       form.append("faqCategoryId", formData.category);
       form.append("status", formData.status.toString());
 
-      const headerConfig = {
-        headers: { "Content-Type": "multipart/form-data" },
-      };
-
-      const res = await pageApiHelper.post(`faqs`, form, token, headerConfig);
+      const res = await pageApiHelper.post(`faqs`, form, token);
 
       if (!res?.success && res?.status === 400) {
         const errors = res?.data?.data?.errors || {};
@@ -112,7 +130,7 @@ const CreateForm = ({ tableData }) => {
       }
 
       if (res?.success && res?.data?.success) {
-        toast.success("Faqs created successfully");
+        toast.success("Faq created successfully");
         reset();
         router.push("/faqs");
       }
@@ -124,16 +142,14 @@ const CreateForm = ({ tableData }) => {
   };
 
   return (
-    <ProtectedRouteURL actions={["create"]} subject="Faqs">
+    <ProtectedRouteURL actions={["create"]} subject="Faq">
       <Card>
         <CardHeader title="New Faq Info" />
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={{ md: 6 }}>
               <Grid size={{ md: 6 }}>
-
-
-                 <Controller
+                <Controller
                   name="category"
                   control={control}
                   rules={{ required: true }}
@@ -150,17 +166,21 @@ const CreateForm = ({ tableData }) => {
                         helperText: errors.category.message,
                       })}
                     >
-                      {tableData?.categories?.map((createcategoriesData) => (
-                        <MenuItem key={createcategoriesData.id} value={String(createcategoriesData.id)}>
-                          {createcategoriesData.name}
+                      {categories.length > 0 ? (
+                        categories.map((category) => (
+                          <MenuItem key={category.id} value={String(category.id)}>
+                            {category.name}
+                          </MenuItem>
+                        ))
+                      ) : (
+                        <MenuItem value="" disabled>
+                          Loading categories...
                         </MenuItem>
-                      ))}
+                      )}
                     </CustomTextField>
                   )}
                 />
 
-
-                
                 <Controller
                   name="question"
                   control={control}
@@ -180,16 +200,6 @@ const CreateForm = ({ tableData }) => {
                   )}
                 />
 
-
-
-               
-
-
-
-
-
-
-
                 <Controller
                   name="answer"
                   control={control}
@@ -200,8 +210,6 @@ const CreateForm = ({ tableData }) => {
                       fullWidth
                       multiline
                       minRows={6}
-
-                     
                       className="mb-4"
                       label="Answer"
                       placeholder="Answer"
@@ -213,9 +221,7 @@ const CreateForm = ({ tableData }) => {
                   )}
                 />
 
-               
-
-                 <Controller
+                <Controller
                   name="status"
                   control={control}
                   render={({ field }) => {
@@ -232,13 +238,8 @@ const CreateForm = ({ tableData }) => {
                     );
                   }}
                 />
-
-                
-
-
               </Grid>
 
-              
               <Grid size={{ xs: 12 }} className="flex gap-4">
                 <Button
                   variant="contained"
@@ -266,7 +267,7 @@ const CreateForm = ({ tableData }) => {
                   variant="tonal"
                   color="error"
                   component={Link}
-                  href={"/admins"}
+                  href="/faqs"
                 >
                   Cancel
                 </Button>

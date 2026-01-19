@@ -61,29 +61,15 @@ const getCategoriesData = async () => {
 };
 
 
-
-
 export const metadata = {
   title: "Faq Edit - AskValor",
 };
 
 const FaqsEditApp = async ({ params }) => {
   const { id } = await params;
-  const  { data } = await getCategoriesData(id);
-
-
-
+  const { data } = await getCategoriesData(id);
   const res = await getFaqsData(id);
-
-  
-
-
   const FaqsDataByID = res?.data?.faq || [];
-
-
- 
-
- ;
 
   return <FaqsEdit editFaqsData={data} FaqsDataByID={FaqsDataByID} />;
 };

@@ -13,9 +13,7 @@ import Grid from "@mui/material/Grid2";
 import Button from "@mui/material/Button";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
-import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
-import IconButton from "@mui/material/IconButton";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 
@@ -41,29 +39,16 @@ const schema = z
     question: z.string().min(1, "Question field is required"),
     answer: z.string().min(1, "Answer field is required"),
     category: z.string().min(1, "Category field is required"),
-    
-   
     status: z.boolean().default(true),
   })
- 
-
-const EditForm = ({ tableData, FaqsDataByID}) => {
- 
-
- 
-
-  
 
 
- 
-
-
-  // States
-  
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
+const EditForm = ({ tableData, FaqsDataByID }) => {
   // Hooks
   const router = useRouter();
+
+  // States
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     control,
@@ -74,13 +59,11 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-  question: FaqsDataByID?.question || "",
-  answer: FaqsDataByID?.answer || "",
-  category: FaqsDataByID?.faqCategoryId
-    ? String(FaqsDataByID.faqCategoryId)
-    : "",
-  status: FaqsDataByID?.status ?? true,
-},
+      question: FaqsDataByID?.question || "",
+      answer: FaqsDataByID?.answer || "",
+      category: FaqsDataByID?.faqCategoryId ? String(FaqsDataByID.faqCategoryId) : "",
+      status: FaqsDataByID?.status || false,
+    },
   });
 
   //form submission
@@ -98,11 +81,7 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
       form.append("faqCategoryId", formData.category);
       form.append("status", formData.status.toString());
 
-      const headerConfig = {
-        headers: { "Content-Type": "multipart/form-data" },
-      };
-
-      const res = await pageApiHelper.put(`faqs/${FaqsDataByID.id}`, form, token, headerConfig);
+      const res = await pageApiHelper.put(`faqs/${FaqsDataByID.id}`, form, token);
 
       if (!res?.success && res?.status === 400) {
         const errors = res?.data?.data?.errors || {};
@@ -115,7 +94,7 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
       }
 
       if (res?.success && res?.data?.success) {
-        toast.success("Faqs update  successfully");
+        toast.success("Faq update  successfully");
         reset();
         router.push("/faqs");
       }
@@ -127,16 +106,14 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
   };
 
   return (
-    <ProtectedRouteURL actions={["create"]} subject="Faqs">
-    <Card>
-        <CardHeader title="New Faq Info" />
+    <ProtectedRouteURL actions={["update"]} subject="Faq">
+      <Card>
+        <CardHeader title="Update Faq Info" />
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={{ md: 6 }}>
               <Grid size={{ md: 6 }}>
-
-
-                 <Controller
+                <Controller
                   name="category"
                   control={control}
                   rules={{ required: true }}
@@ -153,17 +130,15 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                         helperText: errors.category.message,
                       })}
                     >
-                      {tableData?.categories?.map((createcategoriesData) => (
-                        <MenuItem key={createcategoriesData.id} value={String(createcategoriesData.id)}>
-                          {createcategoriesData.name}
+                      {tableData?.categories?.map((cat) => (
+                        <MenuItem key={cat.id} value={String(cat.id)}>
+                          {cat.name}
                         </MenuItem>
                       ))}
                     </CustomTextField>
                   )}
                 />
 
-
-                
                 <Controller
                   name="question"
                   control={control}
@@ -183,16 +158,6 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                   )}
                 />
 
-
-
-               
-
-
-
-
-
-
-
                 <Controller
                   name="answer"
                   control={control}
@@ -203,8 +168,6 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                       fullWidth
                       multiline
                       minRows={6}
-
-                     
                       className="mb-4"
                       label="Answer"
                       placeholder="Answer"
@@ -216,9 +179,7 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                   )}
                 />
 
-               
-
-                 <Controller
+                <Controller
                   name="status"
                   control={control}
                   render={({ field }) => {
@@ -235,13 +196,8 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                     );
                   }}
                 />
-
-                
-
-
               </Grid>
 
-              
               <Grid size={{ xs: 12 }} className="flex gap-4">
                 <Button
                   variant="contained"
@@ -255,21 +211,12 @@ const EditForm = ({ tableData, FaqsDataByID}) => {
                 >
                   Submit
                 </Button>
-                <Button
-                  variant="tonal"
-                  color="secondary"
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => reset()}
-                >
-                  Reset
-                </Button>
 
                 <Button
                   variant="tonal"
                   color="error"
                   component={Link}
-                  href={"/admins"}
+                  href="/faqs"
                 >
                   Cancel
                 </Button>
