@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 
 import { useSession } from "next-auth/react";
 
+
+import Link from "next/link";
+
 // MUI Imports
 import Card from "@mui/material/Card";
 import CardHeader from "@mui/material/CardHeader";
@@ -51,6 +54,13 @@ import ProtectedRouteURL from "@/components/casl/ProtectedRoute";
 
 // API Helper
 import pageApiHelper from "@/utils/pageApiHelper";
+import { Button } from "@mui/material";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
+
+
+import { toast } from "react-toastify";
+
+
 
 // Column Definitions
 const columnHelper = createColumnHelper();
@@ -58,6 +68,12 @@ const columnHelper = createColumnHelper();
 // Debounce hook for search optimization
 const useDebounce = (value, delay) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
+
+
+   
+  
+
+
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -72,6 +88,16 @@ const useDebounce = (value, delay) => {
   return debouncedValue;
 };
 
+
+
+
+
+
+
+
+
+
+
 const ListTable = () => {
   const ability = useAbility();
   const router = useRouter();
@@ -80,6 +106,14 @@ const ListTable = () => {
   const { data: session } = useSession();
   const token = session?.accessToken;
   const abortControllerRef = useRef(null);
+
+
+  const [dialogOpen, setDialogOpen] = useState({
+      open: false,
+      id: null,
+    });
+
+
 
   // States for data
   const [data, setData] = useState([]);
@@ -241,7 +275,49 @@ const ListTable = () => {
                   )}
                 </IconButton>
               </Tooltip>
+            
             )}
+
+
+
+             {ability?.can('update', 'Faqs') && (
+                          <Tooltip title="Edit">
+                            <IconButton
+                              onClick={() => {
+                                setLoadingId(`edit-${row.original.id}`);
+                                router.push(`/faqs/${row.original.id}/edit`);
+                              }}
+                            >
+                              {loadingId === `edit-${row.original.id}` ? (
+                                <LoaderIcon size={17} topColor="border-t-blue-500" />
+                              ) : (
+                                <i className="tabler-edit text-primary" />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        )}
+
+
+
+                           {ability.can('delete', 'Faqs') && (
+                                      <IconButton
+                                        onClick={() =>
+                                          setDialogOpen((prevState) => ({
+                                            ...prevState,
+                                            open: !prevState.open,
+                                            id: row.original.id,
+                                          }))
+                                        }
+                                      >
+                                        <i className="tabler-trash text-error" />
+                                      </IconButton>
+                                    )}
+
+
+
+
+
+
           </div>
         ),
         enableSorting: false,
@@ -311,6 +387,40 @@ const ListTable = () => {
     getSortedRowModel: getSortedRowModel(),
   });
 
+
+
+
+  const handleDelete = async (itemId) => {
+      try {
+        const deleteEndpoint = `faqs/${itemId}`;
+  
+        // call the delete API
+        const res = await pageApiHelper.delete(deleteEndpoint, token);
+  
+        // Update the data state after successful deletion
+        if (res?.success && res?.data?.success) {
+          setData((prevData) => prevData.filter((item) => item.id !== itemId));
+          setDialogOpen((prevState) => ({
+            ...prevState,
+            open: !prevState.open,
+          }));
+  
+          toast.success("Deleted  successfully");
+          // Refresh data after deletion
+          fetchData();
+        }
+      } catch (error) {
+        // console.error('Delete failed:', error);
+        // Show error in toast
+        toast.error(error.message);
+      }
+    };
+
+
+
+
+
+
   return (
     <ProtectedRouteURL
       actions={["read", "update", "create", "delete"]}
@@ -337,6 +447,20 @@ const ListTable = () => {
             <MenuItem value="50">50</MenuItem>
             <MenuItem value="100">100</MenuItem>
           </CustomTextField>
+
+
+         <div className="flex flex-col sm:flex-row max-sm:is-full items-start sm:items-center gap-4">
+                  {ability.can('create', 'Faq') && (<Button
+                    variant="contained"
+                    component={Link}
+                    startIcon={<i className="tabler-plus" />}
+                    href={"faqs/create"}
+                    className="max-sm:is-full"
+                  >
+                     Add New  Faq 
+                  </Button>)}
+                </div>
+
         </div>
         <div className="overflow-x-auto">
           <table className={tableStyles.table}>
@@ -445,6 +569,29 @@ const ListTable = () => {
           }}
         />
       </Card>
+
+
+      <ConfirmDialog
+              dialogData={dialogOpen}
+              handleCloseDialog={() =>
+                setDialogOpen((prevState) => ({
+                  ...prevState,
+                  open: !prevState.open,
+                  id: null,
+                }))
+              }
+              handleDelete={() => {
+                handleDelete(dialogOpen.id);
+              }}
+            />
+
+
+
+
+
+
+
+
     </ProtectedRouteURL>
   );
 };
