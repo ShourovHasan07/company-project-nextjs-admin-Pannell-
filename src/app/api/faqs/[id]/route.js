@@ -86,22 +86,11 @@ export async function PUT(request, { params }) {
       outgoingFormData.append(key, value);
     }
 
-    let headerConfig = {};
-
-    if (incomingFormData.has("image")) {
-      headerConfig = {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      };
-    }
-
     // Call backend API
     const response = await routeApiHelper.put(
       `faqs/${id}`,
       outgoingFormData,
       token,
-      headerConfig,
     );
 
     if (!response.success) {

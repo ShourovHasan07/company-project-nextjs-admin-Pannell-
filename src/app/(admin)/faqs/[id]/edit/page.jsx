@@ -4,10 +4,10 @@ import { authOptions } from "@/libs/auth";
 import apiHelper from "@/utils/apiHelper";
 
 // Component Imports
-import PageEdit from "@/views/apps/pages/edit";
+import FaqsEdit from "@/views/apps/faqs/edit";
 import pageApiHelper from "@/utils/pageApiHelper";
 
-const getExpertData = async (id) => {
+const getFaqsData = async (id) => {
   // Vars
   const session = await getServerSession(authOptions);
 
@@ -33,17 +33,45 @@ const getExpertData = async (id) => {
   return null;
 };
 
+
+
+const getCategoriesData = async () => {
+  const session = await getServerSession(authOptions);
+
+  if (session?.accessToken) {
+    try {
+      // Fetching the languages data
+      const result = await pageApiHelper.get(
+        "faq-categories",
+        { pageSize: 200 },
+        session.accessToken,
+      );
+
+      if (result.success) {
+        return result.data;
+      }
+
+      return null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  return null;
+};
+
+
 export const metadata = {
   title: "Faq Edit - AskValor",
 };
 
-const PageEditApp = async ({ params }) => {
+const FaqsEditApp = async ({ params }) => {
   const { id } = await params;
-  const editPage = await getExpertData(id);
+  const { data } = await getCategoriesData(id);
+  const res = await getFaqsData(id);
+  const FaqsDataByID = res?.data?.faq || [];
 
-  const pageData = editPage?.data?.page || {};
-
-  return <PageEdit pageData={pageData} />;
+  return <FaqsEdit editFaqsData={data} FaqsDataByID={FaqsDataByID} />;
 };
 
-export default PageEditApp;
+export default FaqsEditApp;
