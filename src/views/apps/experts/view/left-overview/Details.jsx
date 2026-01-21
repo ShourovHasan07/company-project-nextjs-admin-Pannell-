@@ -16,6 +16,10 @@ import {
   activeStatusColor,
   popularStatusLabel,
   popularStatusColor,
+  stripeAccountStatusLabel,
+  stripeAccountStatusColor,
+  yesNotStatusLabel,
+  yesNotStatusColor
 } from "@/utils/helpers";
 
 const Details = ({ expertData }) => {
@@ -39,6 +43,12 @@ const Details = ({ expertData }) => {
                 </div>
                 <Typography>{expertData.title}</Typography>
               </div>
+              <CardContent>
+                <div className="w-full">
+                  <strong>About Me:</strong>
+                  <p>{expertData.aboutMe}</p>
+                </div>
+              </CardContent>
               <div className="flex items-center justify-around flex-wrap gap-4">
                 <div className="flex items-center gap-4">
                   <CustomAvatar variant="rounded" color="primary" skin="light">
@@ -118,6 +128,38 @@ const Details = ({ expertData }) => {
                 </div>
                 <div className="flex items-center flex-wrap gap-x-1.5">
                   <Typography className="font-medium" color="text.primary">
+                    Stripe Account:
+                  </Typography>
+                  <Typography color="text.primary">
+                    {expertData.stripeAccountId}
+                  </Typography>
+                </div>
+                <div className="flex items-center flex-wrap gap-x-1.5">
+                  <Typography className="font-medium" color="text.primary">
+                    Connect Status:
+                  </Typography>
+                  <Chip
+                    variant="tonal"
+                    label={stripeAccountStatusLabel(expertData.stripeOnboardingComplete)}
+                    size="small"
+                    color={stripeAccountStatusColor(expertData.stripeOnboardingComplete)}
+                    className="capitalize"
+                  />
+                </div>
+                <div className="flex items-center flex-wrap gap-x-1.5">
+                  <Typography className="font-medium" color="text.primary">
+                    Reg. Completion:
+                  </Typography>
+                  <Chip
+                    variant="tonal"
+                    label={yesNotStatusLabel(expertData.isRegComplete)}
+                    size="small"
+                    color={yesNotStatusColor(expertData.isRegComplete)}
+                    className="capitalize"
+                  />
+                </div>
+                <div className="flex items-center flex-wrap gap-x-1.5">
+                  <Typography className="font-medium" color="text.primary">
                     Status:
                   </Typography>
                   <Chip
@@ -130,7 +172,7 @@ const Details = ({ expertData }) => {
                 </div>
                 <div className="flex items-center flex-wrap gap-x-1.5">
                   <Typography className="font-medium" color="text.primary">
-                    Verified:
+                    Verified Badge:
                   </Typography>
                   <Chip
                     variant="tonal"

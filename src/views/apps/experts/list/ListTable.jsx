@@ -36,8 +36,12 @@ import ConfirmDialog from "@components/dialogs/ConfirmDialog";
 import {
   activeStatusLabel,
   activeStatusColor,
+  yesNotStatusLabel,
+  yesNotStatusColor,
   popularStatusLabel,
   popularStatusColor,
+  stripeAccountStatusLabel,
+  stripeAccountStatusColor
 } from "@/utils/helpers";
 import pageApiHelper from "@/utils/pageApiHelper";
 
@@ -458,6 +462,39 @@ const ListTable = () => {
       columnHelper.accessor("title", {
         header: "Title",
         cell: ({ row }) => <Typography className="text-wrap w-[150px]">{row.original.title}</Typography>,
+      }),
+      columnHelper.accessor("stripeAccountId", {
+        header: "Stripe Account",
+        cell: ({ row }) =>
+          <div className="flex flex-col">
+            <Typography className="text-wrap w-[250px]">
+              {row.original.stripeAccountId}
+            </Typography>
+            <Chip
+              variant="tonal"
+              label={stripeAccountStatusLabel(row.original.stripeOnboardingComplete)}
+              size="small"
+              color={stripeAccountStatusColor(row.original.stripeOnboardingComplete)}
+              className="capitalize w-max"
+            />
+          </div>
+      }),
+      columnHelper.accessor("isRegComplete", {
+        header: "Reg. Completion",
+        cell: ({ row }) => (
+          <div className="flex items-center gap-2">
+            <Chip
+              variant="tonal"
+              label={yesNotStatusLabel(row.original.isRegComplete)}
+              size="small"
+              color={yesNotStatusColor(row.original.isRegComplete)}
+              className="capitalize"
+            />
+            {!row.original.isRegComplete && (
+              <span className="badge">step: {row.original.step}</span>
+            )}
+          </div>
+        ),
       }),
       columnHelper.accessor("status", {
         header: "Status",
