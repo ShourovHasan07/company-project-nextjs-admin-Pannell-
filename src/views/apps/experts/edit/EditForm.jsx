@@ -15,6 +15,8 @@ import CardContent from "@mui/material/CardContent";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
+import Alert from '@mui/material/Alert'
+import AlertTitle from '@mui/material/AlertTitle'
 
 // Third-party Imports
 import { toast } from "react-toastify";
@@ -31,6 +33,17 @@ import CustomTextField from "@core/components/mui/TextField";
 import CustomAutocomplete from "@core/components/mui/Autocomplete";
 
 import pageApiHelper from "@/utils/pageApiHelper";
+
+import {
+  activeStatusLabel,
+  activeStatusColor,
+  popularStatusLabel,
+  popularStatusColor,
+  stripeAccountStatusLabel,
+  stripeAccountStatusColor,
+  yesNotStatusLabel,
+  yesNotStatusColor
+} from "@/utils/helpers";
 
 // Zod Imports
 
@@ -97,6 +110,7 @@ const schema = z.object({
 });
 
 const EditForm = ({ expertData, categoryData }) => {
+  console.log("expertData", expertData)
   // States
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -221,173 +235,234 @@ const EditForm = ({ expertData, categoryData }) => {
     }
   };
 
+  const timeSlotStatus = (availabilities) => {
+    if (availabilities?.length > 0) {
+      return <Chip
+        variant="tonal"
+        label="Added"
+        size="small"
+        color="success"
+        className="capitalize"
+      />
+    }
+
+    return <Chip
+      variant="tonal"
+      label="Not Found"
+      size="small"
+      color="error"
+      className="capitalize"
+    />
+  }
+
   return (
-    <Card>
-      <CardHeader title="Update Expert Info" />
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={{ md: 6 }}>
-            <Grid size={{ md: 6 }}>
-              <Controller
-                name="name"
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value ?? ""}
-                    fullWidth
-                    className="mb-4"
-                    label="Name"
-                    placeholder="name"
-                    {...(errors.name && {
-                      error: true,
-                      helperText: errors.name.message,
-                    })}
-                  />
-                )}
-              />
+    <>
+      <Card className="mb-4">
+        <Alert severity='info'>
+          <AlertTitle>Account Completion Progress:</AlertTitle>
+          <div>
+            <ol className="flex flex-col gap-1">
+              <li className="flex gap-2">
+                <span>
+                  1. Registration Completion Status:
+                </span>
+                <Chip
+                  variant="tonal"
+                  label={yesNotStatusLabel(expertData.isRegComplete)}
+                  size="small"
+                  color={yesNotStatusColor(expertData.isRegComplete)}
+                  className="capitalize"
+                />
+              </li>
+              <li className="flex gap-2">
+                <span>
+                  2. Stripe Connect Account Status:
+                </span>
+                <Chip
+                  variant="tonal"
+                  label={stripeAccountStatusLabel(expertData.stripeOnboardingComplete)}
+                  size="small"
+                  color={stripeAccountStatusColor(expertData.stripeOnboardingComplete)}
+                  className="capitalize"
+                />
+              </li>
+              <li className="flex gap-2">
+                <span>
+                  3. Time Slots Status:
+                </span>
+                {timeSlotStatus(expertData.availabilities)}
+              </li>
+            </ol>
+          </div>
+        </Alert>
+      </Card>
 
-              <Controller
-                name="email"
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value ?? ""}
-                    fullWidth
-                    type="email"
-                    className="mb-4"
-                    label="Email"
-                    placeholder="email"
-                    {...(errors.email && {
-                      error: true,
-                      helperText: errors.email.message,
-                    })}
-                  />
-                )}
-              />
-
-              <Controller
-                name="userName"
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    value={field.value ?? ""}
-                    className="mb-4"
-                    label="User Name"
-                    placeholder="User name"
-                    {...(errors.userName && {
-                      error: true,
-                      helperText: errors.userName.message,
-                    })}
-                  />
-                )}
-              />
-
-              <Controller
-                name="image"
-                control={control}
-                render={({ field: { onChange, value, ...field } }) => (
-                  <div className="space-y-2">
+      <Card>
+        <CardHeader title="Edit Expert Info" />
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={{ md: 6 }}>
+              <Grid size={{ md: 6 }}>
+                <Controller
+                  name="name"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
                     <CustomTextField
                       {...field}
-                      type="file"
+                      value={field.value ?? ""}
                       fullWidth
-                      label="Upload Image"
-                      variant="outlined"
-                      size="small"
                       className="mb-4"
-                      inputRef={fileInputRef}
-                      inputProps={{
-                        accept: "image/*",
-                        onChange: (e) =>
-                          handleImageChange(e.target.files, onChange),
-                      }}
-                      error={!!errors.image}
-                      helperText={errors.image?.message}
+                      label="Name"
+                      placeholder="name"
+                      {...(errors.name && {
+                        error: true,
+                        helperText: errors.name.message,
+                      })}
                     />
-                    {imagePreview && (
-                      <div className="mt-2">
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          className="max-h-[50px] rounded-md"
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-              />
+                  )}
+                />
 
-              <Controller
-                name="phone"
-                control={control}
-                rules={{ required: false }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value ?? ""}
-                    fullWidth
-                    className="mb-4"
-                    label="Phone"
-                    placeholder="phone"
-                    {...(errors.phone && {
-                      error: true,
-                      helperText: errors.phone.message,
-                    })}
-                  />
-                )}
-              />
+                <Controller
+                  name="email"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value ?? ""}
+                      fullWidth
+                      type="email"
+                      className="mb-4"
+                      label="Email"
+                      placeholder="email"
+                      {...(errors.email && {
+                        error: true,
+                        helperText: errors.email.message,
+                      })}
+                    />
+                  )}
+                />
 
-              <Controller
-                name="address"
-                control={control}
-                rules={{ required: false }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value ?? ""}
-                    fullWidth
-                    className="mb-4"
-                    label="Address"
-                    placeholder="address"
-                    {...(errors.address && {
-                      error: true,
-                      helperText: errors.address.message,
-                    })}
-                  />
-                )}
-              />
-            </Grid>
+                <Controller
+                  name="userName"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      value={field.value ?? ""}
+                      className="mb-4"
+                      label="User Name"
+                      placeholder="User name"
+                      {...(errors.userName && {
+                        error: true,
+                        helperText: errors.userName.message,
+                      })}
+                    />
+                  )}
+                />
 
-            <Grid size={{ md: 6 }}>
-              <Controller
-                name="title"
-                control={control}
-                rules={{ required: false }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value ?? ""}
-                    fullWidth
-                    className="mb-4"
-                    label="Title"
-                    placeholder="title"
-                    {...(errors.title && {
-                      error: true,
-                      helperText: errors.title.message,
-                    })}
-                  />
-                )}
-              />
+                <Controller
+                  name="image"
+                  control={control}
+                  render={({ field: { onChange, value, ...field } }) => (
+                    <div className="space-y-2">
+                      <CustomTextField
+                        {...field}
+                        type="file"
+                        fullWidth
+                        label="Upload Image"
+                        variant="outlined"
+                        size="small"
+                        className="mb-4"
+                        inputRef={fileInputRef}
+                        inputProps={{
+                          accept: "image/*",
+                          onChange: (e) =>
+                            handleImageChange(e.target.files, onChange),
+                        }}
+                        error={!!errors.image}
+                        helperText={errors.image?.message}
+                      />
+                      {imagePreview && (
+                        <div className="mt-2">
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className="max-h-[50px] rounded-md"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                />
 
-              <Grid container spacing={2}>
-                {/* <Grid size={{ md: 6 }}>
+                <Controller
+                  name="phone"
+                  control={control}
+                  rules={{ required: false }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value ?? ""}
+                      fullWidth
+                      className="mb-4"
+                      label="Phone"
+                      placeholder="phone"
+                      {...(errors.phone && {
+                        error: true,
+                        helperText: errors.phone.message,
+                      })}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="address"
+                  control={control}
+                  rules={{ required: false }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value ?? ""}
+                      fullWidth
+                      className="mb-4"
+                      label="Address"
+                      placeholder="address"
+                      {...(errors.address && {
+                        error: true,
+                        helperText: errors.address.message,
+                      })}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid size={{ md: 6 }}>
+                <Controller
+                  name="title"
+                  control={control}
+                  rules={{ required: false }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value ?? ""}
+                      fullWidth
+                      className="mb-4"
+                      label="Title"
+                      placeholder="title"
+                      {...(errors.title && {
+                        error: true,
+                        helperText: errors.title.message,
+                      })}
+                    />
+                  )}
+                />
+
+                <Grid container spacing={2}>
+                  {/* <Grid size={{ md: 6 }}>
                   <Controller
                     name="hourlyRate"
                     control={control}
@@ -413,7 +488,7 @@ const EditForm = ({ expertData, categoryData }) => {
                   />
                 </Grid> */}
 
-                {/* <Grid size={{ md: 12 }}>
+                  {/* <Grid size={{ md: 12 }}>
                   <Controller
                     name="rating"
                     control={control}
@@ -439,136 +514,137 @@ const EditForm = ({ expertData, categoryData }) => {
                     )}
                   />
                 </Grid> */}
+                </Grid>
+
+                <Controller
+                  name="categories"
+                  control={control}
+                  render={({ field }) => (
+                    <CustomAutocomplete
+                      {...field}
+                      multiple
+                      options={categoryData || []}
+                      id="categories"
+                      className="mb-4"
+                      getOptionLabel={(option) => option.name || ""}
+                      renderInput={(params) => (
+                        <CustomTextField
+                          {...params}
+                          label="Categories"
+                          placeholder="Select categories"
+                          error={!!errors.categories}
+                          helperText={errors.categories?.message}
+                        />
+                      )}
+                      renderTags={(catValue, getCatProps) =>
+                        catValue.map((option, index) => (
+                          <Chip
+                            label={option.name}
+                            {...getCatProps({ index })}
+                            key={option.id}
+                            size="small"
+                          />
+                        ))
+                      }
+                      onChange={(_, value) => field.onChange(value)}
+                      value={field.value || []}
+                      isOptionEqualToValue={(option, value) =>
+                        option.id === value.id
+                      }
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="aboutMe"
+                  control={control}
+                  rules={{ required: false }}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ""}
+                      fullWidth
+                      multiline
+                      minRows={6}
+                      className="mb-2"
+                      label="About Me"
+                      placeholder="About Me"
+                      {...(errors.aboutMe && {
+                        error: true,
+                        helperText: errors.aboutMe.message,
+                      })}
+                    />
+                  )}
+                />
+
+                <div className="flex items-center gap-2">
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => {
+                      return (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={Boolean(field.value)}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                            />
+                          }
+                          label="Active"
+                        />
+                      );
+                    }}
+                  />
+
+                  <Controller
+                    name="isVerified"
+                    control={control}
+                    render={({ field }) => {
+                      return (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              color="success"
+                              checked={Boolean(field.value)}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                            />
+                          }
+                          label="Verified Badge"
+                        />
+                      );
+                    }}
+                  />
+                </div>
               </Grid>
 
-              <Controller
-                name="categories"
-                control={control}
-                render={({ field }) => (
-                  <CustomAutocomplete
-                    {...field}
-                    multiple
-                    options={categoryData || []}
-                    id="categories"
-                    className="mb-4"
-                    getOptionLabel={(option) => option.name || ""}
-                    renderInput={(params) => (
-                      <CustomTextField
-                        {...params}
-                        label="Categories"
-                        placeholder="Select categories"
-                        error={!!errors.categories}
-                        helperText={errors.categories?.message}
-                      />
-                    )}
-                    renderTags={(catValue, getCatProps) =>
-                      catValue.map((option, index) => (
-                        <Chip
-                          label={option.name}
-                          {...getCatProps({ index })}
-                          key={option.id}
-                          size="small"
-                        />
-                      ))
-                    }
-                    onChange={(_, value) => field.onChange(value)}
-                    value={field.value || []}
-                    isOptionEqualToValue={(option, value) =>
-                      option.id === value.id
-                    }
-                  />
-                )}
-              />
+              <Grid size={{ xs: 12 }} className="flex gap-4">
+                <Button
+                  variant="contained"
+                  type="submit"
+                  disabled={isSubmitting}
+                  endIcon={
+                    isSubmitting ? (
+                      <i className="tabler-rotate-clockwise-2 motion-safe:animate-spin" />
+                    ) : null
+                  }
+                >
+                  Submit
+                </Button>
 
-              <Controller
-                name="aboutMe"
-                control={control}
-                rules={{ required: false }}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ""}
-                    fullWidth
-                    multiline
-                    minRows={6}
-                    className="mb-2"
-                    label="About Me"
-                    placeholder="About Me"
-                    {...(errors.aboutMe && {
-                      error: true,
-                      helperText: errors.aboutMe.message,
-                    })}
-                  />
-                )}
-              />
-
-              <div className="flex items-center gap-2">
-                <Controller
-                  name="status"
-                  control={control}
-                  render={({ field }) => {
-                    return (
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={Boolean(field.value)}
-                            onChange={(e) => field.onChange(e.target.checked)}
-                          />
-                        }
-                        label="Active"
-                      />
-                    );
-                  }}
-                />
-
-                <Controller
-                  name="isVerified"
-                  control={control}
-                  render={({ field }) => {
-                    return (
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            color="success"
-                            checked={Boolean(field.value)}
-                            onChange={(e) => field.onChange(e.target.checked)}
-                          />
-                        }
-                        label="Verified"
-                      />
-                    );
-                  }}
-                />
-              </div>
+                <Button
+                  variant="tonal"
+                  color="error"
+                  component={Link}
+                  href={"/experts"}
+                >
+                  Cancel
+                </Button>
+              </Grid>
             </Grid>
-
-            <Grid size={{ xs: 12 }} className="flex gap-4">
-              <Button
-                variant="contained"
-                type="submit"
-                disabled={isSubmitting}
-                endIcon={
-                  isSubmitting ? (
-                    <i className="tabler-rotate-clockwise-2 motion-safe:animate-spin" />
-                  ) : null
-                }
-              >
-                Submit
-              </Button>
-
-              <Button
-                variant="tonal"
-                color="error"
-                component={Link}
-                href={"/experts"}
-              >
-                Cancel
-              </Button>
-            </Grid>
-          </Grid>
-        </form>
-      </CardContent>
-    </Card>
+          </form>
+        </CardContent>
+      </Card>
+    </>
   );
 };
 

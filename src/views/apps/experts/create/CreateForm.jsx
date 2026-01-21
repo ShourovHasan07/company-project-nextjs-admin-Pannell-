@@ -643,7 +643,7 @@ const CreateForm = ({ categoryData }) => {
                               onChange={(e) => field.onChange(e.target.checked)}
                             />
                           }
-                          label="Verified"
+                          label="Verified Badge"
                         />
                       );
                     }}

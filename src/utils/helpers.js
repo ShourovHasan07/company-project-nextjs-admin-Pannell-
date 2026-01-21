@@ -85,6 +85,24 @@ export const parseJWT = (token) => {
   }
 };
 
+export const yesNotStatusLabel = (status) => {
+  switch (status) {
+    case true:
+      return "Completed";
+    default:
+      return "Pending";
+  }
+};
+
+export const yesNotStatusColor = (status) => {
+  switch (status) {
+    case true:
+      return "success";
+    default:
+      return "warning";
+  }
+};
+
 // 👉 Status
 export const activeStatusLabel = (status) => {
   switch (status) {
