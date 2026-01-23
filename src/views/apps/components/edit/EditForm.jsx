@@ -2,7 +2,9 @@
 
 // React Imports
 import { useRef, useState, useEffect } from "react";
+
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 // MUI Imports
 import Card from "@mui/material/Card";
@@ -37,7 +39,6 @@ const schema = z.object({
         !file || (file instanceof FileList && file.length > 0),
       { message: "Image is required" }
     ),
-  status: z.boolean().default(false),
 });
 
 const EditForm = ({ comp, setData }) => {
@@ -60,19 +61,19 @@ const EditForm = ({ comp, setData }) => {
       title: comp?.title || "",
       subtitle: comp?.subtitle || "",
       preTitle: comp?.preTitle || "",
-      status: Boolean(comp?.status),
+      description: comp?.description || "",
       image: null,
     },
   });
 
-  
+
   useEffect(() => {
     setImagePreview(comp?.image || null);
     reset({
       title: comp?.title || "",
       subtitle: comp?.subtitle || "",
       preTitle: comp?.preTitle || "",
-      status: Boolean(comp?.status),
+      description: comp?.description || "",
       image: null,
     });
   }, [comp, reset]);
@@ -80,7 +81,7 @@ const EditForm = ({ comp, setData }) => {
   // Handle file input change
   const handleImageChange = (files, onChange) => {
     if (!files?.[0]) return;
-    onChange(files); 
+    onChange(files);
     const reader = new FileReader();
     reader.onload = (e) => setImagePreview(e.target.result);
     reader.readAsDataURL(files[0]);
@@ -96,11 +97,11 @@ const EditForm = ({ comp, setData }) => {
       fd.append("title", formData.title.trim());
       fd.append("subtitle", formData.subtitle?.trim() || "");
       fd.append("preTitle", formData.preTitle?.trim() || "");
-      fd.append("status", formData.status ? "true" : "false");
+      fd.append("description", formData.description?.trim() || "");
 
       // Append image if selected
       if (formData.image?.[0]) {
-        fd.append("image", formData.image[0]); 
+        fd.append("image", formData.image[0]);
       }
 
       const headerConfig = {
@@ -134,7 +135,6 @@ const EditForm = ({ comp, setData }) => {
         toast.error(response?.data?.message || "Update failed");
       }
     } catch (error) {
-      console.error(error);
       toast.error(error.message || "Something went wrong");
     } finally {
       setIsSubmitting(false);
@@ -148,6 +148,22 @@ const EditForm = ({ comp, setData }) => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
             <Grid size={{ md: 12 }}>
+              {/* PreTitle */}
+              <Controller
+                name="preTitle"
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label="Pre Title"
+                    error={!!errors.preTitle}
+                    helperText={errors.preTitle?.message}
+                    className="mb-4"
+                  />
+                )}
+              />
+
               {/* Title */}
               <Controller
                 name="title"
@@ -159,6 +175,7 @@ const EditForm = ({ comp, setData }) => {
                     label="Title"
                     error={!!errors.title}
                     helperText={errors.title?.message}
+                    className="mb-4"
                   />
                 )}
               />
@@ -168,16 +185,14 @@ const EditForm = ({ comp, setData }) => {
                 name="subtitle"
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField {...field} fullWidth label="Subtitle" />
-                )}
-              />
-
-              {/* PreTitle */}
-              <Controller
-                name="preTitle"
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField {...field} fullWidth label="PreTitle" />
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label="Subtitle"
+                    error={!!errors.subtitle}
+                    helperText={errors.subtitle?.message}
+                    className="mb-4"
+                  />
                 )}
               />
 
@@ -186,7 +201,7 @@ const EditForm = ({ comp, setData }) => {
                 name="image"
                 control={control}
                 render={({ field: { onChange, value, ...field } }) => (
-                  <div className="mt-2">
+                  <div>
                     <CustomTextField
                       {...field}
                       type="file"
@@ -205,26 +220,26 @@ const EditForm = ({ comp, setData }) => {
                       <img
                         src={imagePreview}
                         alt="Preview"
-                        className="mt-2 max-h-[100px] rounded-md"
+                        className="my-2 max-h-[100px] rounded-md"
                       />
                     )}
                   </div>
                 )}
               />
 
-              {/* Status */}
               <Controller
-                name="status"
+                name="description"
                 control={control}
                 render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={field.value}
-                        onChange={(e) => field.onChange(e.target.checked)}
-                      />
-                    }
-                    label="Active"
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label="Description"
+                    error={!!errors.description}
+                    helperText={errors.description?.message}
+                    className="mb-4"
+                    multiline
+                    minRows={6}
                   />
                 )}
               />
@@ -239,9 +254,10 @@ const EditForm = ({ comp, setData }) => {
                   {isSubmitting ? "Submitting..." : "Submit"}
                 </Button>
                 <Button
-                  variant="outlined"
+                  variant="tonal"
                   color="error"
-                  onClick={() => router.push("/components")}
+                  component={Link}
+                  href={"/components"}
                 >
                   Cancel
                 </Button>

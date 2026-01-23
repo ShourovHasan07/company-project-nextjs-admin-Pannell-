@@ -231,7 +231,7 @@ const ListTable = () => {
         header: "Action",
         cell: ({ row }) => (
           <div className="flex items-center">
-            {ability.can("read", "Components") && (
+            {ability.can("edit", "Component") && (
               <IconButton
                 onClick={() => {
                   const path = `/components/${row.original.id}/edit`;
@@ -272,74 +272,28 @@ const ListTable = () => {
       columnHelper.accessor("title", {
         header: "Title",
         cell: ({ row }) => (
-          <Typography className="text-wrap w-[200px]">
+          <Typography className="text-wrap w-[250px]">
             {row.original.title || ""}
           </Typography>
         ),
       }),
-     
+
+      columnHelper.accessor("subtitle", {
+        header: "Subtitle",
+        cell: ({ row }) => (
+          <Typography className="text-wrap w-[250px]">
+            {row.original.subtitle || ""}
+          </Typography>
+        ),
+      }),
+
       columnHelper.accessor("key", {
-        header: "Key",
+        header: "Section Key",
         cell: ({ row }) => (
           <Typography className="w-full block">{row.original.key}</Typography>
         ),
       }),
-      columnHelper.accessor("keyTitle", {
-        header: "Key Title",
-        cell: ({ row }) => (
-          <Typography className="w-full block">{row.original.keyTitle}</Typography>
-        ),
-      }),
-      
-      columnHelper.accessor("priority", {
-        header: "Priority",
-        cell: ({ row }) => (
-          <Typography className="w-full block">{row.original.priority}</Typography>
-        ),
-      }),
 
-
-
-
-
-
-
-
-
-
-
-
-
-      columnHelper.accessor("status", {
-        header: "Status",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3 text-center">
-            <Chip
-              variant="tonal"
-              label={activeStatusLabel(row.original.status)}
-              size="small"
-              color={activeStatusColor(row.original.status)}
-              className="capitalize"
-            />
-          </div>
-        ),
-      }),
-
-
-
-
-
-
-
-
-    
-     
-      columnHelper.accessor("createdAt", {
-        header: "Created At",
-        cell: ({ row }) => (
-          <Typography>{formattedDate(row.original.createdAt)}</Typography>
-        ),
-      }),
       columnHelper.accessor("updatedAt", {
         header: "Updated At",
         cell: ({ row }) => (
@@ -368,7 +322,7 @@ const ListTable = () => {
   });
 
 
-   const getAvatar = (params) => {
+  const getAvatar = (params) => {
     const { avatar, name } = params;
 
     if (avatar) {

@@ -190,8 +190,8 @@ const VerticalMenu = ({ scrollMenu }) => {
               </MenuItem>
             )}
             {/* components */}
-            {ability.can('read', 'components') && (
-              <MenuItem href="/components" icon={<i className="tabler-device-mobile-dollar" />}>
+            {ability.can('read', 'Component') && (
+              <MenuItem href="/components" icon={<i className="tabler-components" />}>
                 Components
               </MenuItem>
             )}
