@@ -30,7 +30,7 @@ export async function GET(request) {
         {
           success: true,
           data: result.data,
-          message: "pricing fetched 1  successfully",
+          message: "pricing fetched   successfully",
         },
         { status: 200 },
       );
