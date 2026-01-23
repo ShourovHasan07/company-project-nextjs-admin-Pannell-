@@ -21,12 +21,12 @@ const getUserData = async (id) => {
 
         `components/${id}`,
 
-        
+
         {},
         session.accessToken,
       );
 
-      
+
 
       if (result.success && result?.data?.data) {
         return result.data.data;
@@ -52,7 +52,7 @@ const UserApp = async ({ params }) => {
   const res = await getUserData(id);
   const comp = res?.component || [];
 
-   //console.log(comp)
+  //console.log(comp)
 
   return <ComponentsEdit comp={comp} />;
 };
