@@ -18,7 +18,7 @@ const Detail = ({ page }) => {
   if (!page || Object.keys(page).length === 0) {
     return (
       <NotFound
-        title="Client  Not Found"
+        title="Page  Not Found"
         message="Sorry, we could not find the client you requested."
         buttonLabel="Back to Page"
         redirectPath="/pages"
@@ -41,6 +41,10 @@ const Detail = ({ page }) => {
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">Title</th>
                   <td className="border px-4 py-2 w-4/5">{page.title}</td>
+                </tr>
+                <tr className="text-left">
+                  <th className="border px-4 py-2 w-1/5">Heading</th>
+                  <td className="border px-4 py-2 w-4/5">{page.heading}</td>
                 </tr>
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">Url</th>
@@ -75,6 +79,16 @@ const Detail = ({ page }) => {
                     {page.meta_description}
                   </td>
                 </tr>
+                <tr className="text-left">
+                  <th className="border px-4 py-2 w-1/5">Content</th>
+                  <td className="border px-4 py-2 w-4/5">
+                    <div
+                      className="rte_div"
+                      dangerouslySetInnerHTML={{ __html: page.detail }}
+                    />
+                  </td>
+                </tr>
+
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5">Status</th>
                   <td className="border px-4 py-2 w-4/5">

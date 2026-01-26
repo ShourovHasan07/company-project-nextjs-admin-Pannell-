@@ -11,11 +11,7 @@ const ComponentsItemsList = ({ data }) => {
         <ComponentInfo component={data?.component || {}} />
       </Grid>
       <Grid size={{ xs: 12 }}>
-
-        <FormList
-          componentItems={data?.component?.component_items || []}
-          pages={data?.pages || []}
-        />
+        <FormList componentItems={data?.component?.component_items || []} />
       </Grid>
     </Grid>
   );

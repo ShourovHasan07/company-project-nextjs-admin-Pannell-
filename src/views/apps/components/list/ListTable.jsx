@@ -319,7 +319,7 @@ const ListTable = () => {
         ),
       }),
     ],
-    [ability, loadingId, router]
+    [loadingId, router]
   );
 
   const table = useReactTable({

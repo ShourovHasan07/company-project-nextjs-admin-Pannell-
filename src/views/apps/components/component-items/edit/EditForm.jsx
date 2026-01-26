@@ -14,7 +14,6 @@ import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Checkbox from "@mui/material/Checkbox";
-import MenuItem from "@mui/material/MenuItem";
 
 // Third-party Imports
 import { toast } from "react-toastify";
@@ -36,16 +35,14 @@ const schema = z.object({
   title: z
     .string({ message: "This field is required" })
     .min(1, "This field is required")
-    .min(3, "Name must be at least 3 characters long"),
-  pageId: z
-    .number({ message: "This field is required" })
-    .int("Must be an integer")
-    .min(1, "Please select a page"),
+    .min(3, "Title must be at least 3 characters long"),
+  subtitle: z.string().nullable().default(""),
+  description: z.string().nullable().default(""),
   status: z.boolean().default(true),
 });
 
 const EditForm = ({ data }) => {
-  const { menuItem, pages } = data;
+  const { item } = data;
 
   // States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,7 +58,10 @@ const EditForm = ({ data }) => {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      ...menuItem,
+      ...item,
+      title: item.title || "",
+      subtitle: item.subtitle || "",
+      description: item.description || "",
     },
   });
 
@@ -77,11 +77,12 @@ const EditForm = ({ data }) => {
       const form = new FormData();
 
       form.append("title", formData.title.trim());
-      form.append("pageId", formData.pageId.toString());
+      form.append("subtitle", formData.subtitle.trim());
+      form.append("description", formData.description.trim());
       form.append("status", formData.status.toString());
 
       const res = await pageApiHelper.put(
-        `components/${menuItem.menuId}/component-items/${menuItem.id}`,
+        `components/${item.componentId}/component-items/${item.id}`,
         form,
         token
       );
@@ -105,7 +106,7 @@ const EditForm = ({ data }) => {
         toast.success("Menu Item updated successfully");
 
         // Optionally, redirect or perform other actions after successful creation
-        router.push(`/menus/${menuItem.menuId}/menu-items`);
+        router.push(`/components/${item.componentId}/component-items`);
       }
     } catch (error) {
       toast.error(error.message || "Something went wrong");
@@ -116,11 +117,11 @@ const EditForm = ({ data }) => {
 
   return (
     <Card>
-      <CardHeader title="Update Section  Info" />
+      <CardHeader title="Update Item Info" />
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={{ md: 4 }}>
-            <Grid size={{ md: 6 }}>
+            <Grid size={{ md: 12 }}>
               <Controller
                 name="title"
                 control={control}
@@ -139,31 +140,45 @@ const EditForm = ({ data }) => {
                   />
                 )}
               />
+
               <Controller
-                name="pageId"
+                name="subtitle"
                 control={control}
-                rules={{ required: true }}
+                rules={{ required: false }}
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
-                    select
                     fullWidth
                     className="mb-4"
-                    label="Page"
-                    {...(errors.pageId && {
+                    label="Subtitle"
+                    placeholder="Subtitle"
+                    {...(errors.subtitle && {
                       error: true,
-                      helperText: errors.pageId.message,
+                      helperText: errors.subtitle.message,
                     })}
-                  >
-                    <MenuItem value={0}>
-                      Select Page
-                    </MenuItem>
-                    {pages?.map((page) => (
-                      <MenuItem key={page.id} value={page.id}>
-                        {page.title}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
+                  />
+                )}
+              />
+
+              <Controller
+                name="description"
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    value={field.value || ""}
+                    fullWidth
+                    multiline
+                    minRows={5}
+                    className="mb-2"
+                    label="Short Description"
+                    placeholder="Description"
+                    {...(errors.description && {
+                      error: true,
+                      helperText: errors.description.message,
+                    })}
+                  />
                 )}
               />
 
@@ -204,7 +219,7 @@ const EditForm = ({ data }) => {
                 variant="tonal"
                 color="error"
                 component={Link}
-                href={`/menus/${menuItem.menuId}/menu-items`}
+                href={`/components/${item.componentId}/component-items`}
               >
                 Cancel
               </Button>

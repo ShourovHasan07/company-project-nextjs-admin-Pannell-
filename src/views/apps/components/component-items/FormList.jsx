@@ -51,11 +51,7 @@ const schema = z.object({
   status: z.boolean().default(true),
 });
 
-const FormList = ({ componentItems, pages, }) => {
-
-  
-
-
+const FormList = ({ componentItems }) => {
   const params = useParams();
   const id = params.id;
 
@@ -284,7 +280,7 @@ const FormList = ({ componentItems, pages, }) => {
       </Card> */}
 
       <Card className="mb-4">
-        <CardHeader title="Menu Item List" />
+        <CardHeader title="Component Item List" />
         <CardContent>
           <Grid size={{ xs: 12 }}>
             <div className="w-full overflow-x-auto">
@@ -294,7 +290,7 @@ const FormList = ({ componentItems, pages, }) => {
                     <th className="border px-4 py-2">Action</th>
                     <th className="border px-4 py-2">#</th>
                     <th className="border px-4 py-2">Title</th>
-                    <th className="border px-4 py-2">Page</th>
+                    <th className="border px-4 py-2">Subtitle</th>
                     <th className="border px-4 py-2">Status</th>
                     <th className="border px-4 py-2">Created At</th>
                     <th className="border px-4 py-2">Updated At</th>
@@ -307,23 +303,11 @@ const FormList = ({ componentItems, pages, }) => {
                         <td className="border px-4 py-2 text-center">
                           <IconButton>
                             <Link
-                              href={`/menus/${id}/menu-items/${item.id}`}
+                              href={`/components/${id}/component-items/${item.id}`}
                               className="flex"
                             >
                               <i className="tabler-edit text-primary" />
                             </Link>
-                          </IconButton>
-
-                          <IconButton
-                            onClick={() =>
-                              setDialogOpen((prevState) => ({
-                                ...prevState,
-                                open: !prevState.open,
-                                id: item.id,
-                              }))
-                            }
-                          >
-                            <i className="tabler-trash text-error" />
                           </IconButton>
                         </td>
                         <td className="border px-4 py-2">{index + 1}</td>
@@ -331,7 +315,7 @@ const FormList = ({ componentItems, pages, }) => {
                           {item.title}
                         </td>
                         <td className="border px-4 py-2">
-                          {item?.page?.title || 'N/A'}
+                          {item?.subtitle}
                         </td>
                         <td className="border px-4 py-2 text-center">
                           <Chip
