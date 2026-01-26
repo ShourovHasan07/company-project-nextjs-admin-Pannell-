@@ -24,7 +24,7 @@ const PageSections = ({ page }) => {
                 <tr className="bg-gray-50">
                   <th className="border px-4 py-2">ID</th>
                   <th className="border px-4 py-2">Banner Title</th>
-                  <th className="border px-4 py-2">Title</th>
+                  <th className="border px-4 py-2">Page Title</th>
                   <th className="border px-4 py-2">Status</th>
                 </tr>
               </thead>
@@ -37,7 +37,7 @@ const PageSections = ({ page }) => {
                     {page.title}
                   </td>
                   <td className="border text-center align-middle px-4 py-2">
-                    {page.detail}
+                    {page.heading}
                   </td>
                   <td className="border text-center align-middle px-4 py-2">
                     <Chip

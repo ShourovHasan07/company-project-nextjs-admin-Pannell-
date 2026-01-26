@@ -11,9 +11,6 @@ import { activeStatusLabel, activeStatusColor } from "@/utils/helpers";
 import { formattedDate } from "@/utils/formatters";
 
 const MenuInfo = ({ component }) => {
-
-
-
   return (
     <Card className="mb-4">
       <CardHeader title="Component Info" />

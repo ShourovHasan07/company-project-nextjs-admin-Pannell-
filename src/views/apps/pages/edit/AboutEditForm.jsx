@@ -40,10 +40,8 @@ const schema = z.object({
     .min(1, "This field is required")
     .min(3, "User Name must be at least 3 characters long"),
   meta_title: z.string().nullable().default(""),
-  detail: z
-    .string({ message: "This field is required" })
-    .trim()
-    .min(1, "This field is required"),
+  heading: z.string().nullable().default(""),
+  detail: z.string().nullable().default(""),
   image: z
     .any()
     .refine((file) => !file || (file instanceof FileList && file.length > 0), {
@@ -149,6 +147,7 @@ const AboutEditForm = ({ page }) => {
 
       form.append("title", formData.title ? formData.title.trim() : "");
       form.append("url", formData.url ? formData.url.trim() : "");
+      form.append("heading", formData.heading ? formData.heading.trim() : "");
       form.append("detail", formData.detail ? formData.detail.trim() : "");
       form.append(
         "meta_title",
@@ -275,7 +274,7 @@ const AboutEditForm = ({ page }) => {
               />
 
               <Controller
-                name="detail"
+                name="heading"
                 control={control}
                 rules={{ required: false }}
                 render={({ field }) => (
@@ -283,14 +282,12 @@ const AboutEditForm = ({ page }) => {
                     {...field}
                     value={field.value || ""}
                     fullWidth
-                    multiline
-                    minRows={2}
-                    className="mb-2"
-                    label="Section top title"
-                    placeholder="Detail"
-                    {...(errors.detail && {
+                    className="mb-4"
+                    label="Page Heading"
+                    placeholder="Page heading"
+                    {...(errors.heading && {
                       error: true,
-                      helperText: errors.detail.message,
+                      helperText: errors.heading.message,
                     })}
                   />
                 )}
@@ -414,6 +411,30 @@ const AboutEditForm = ({ page }) => {
                     />
                   );
                 }}
+              />
+            </Grid>
+
+            <Grid className="w-full">
+              <Controller
+                name="detail"
+                control={control}
+                rules={{ required: false }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    value={field.value || ""}
+                    fullWidth
+                    multiline
+                    minRows={10}
+                    className="mb-2"
+                    label="Page Top Content"
+                    placeholder="Detail"
+                    {...(errors.detail && {
+                      error: true,
+                      helperText: errors.detail.message,
+                    })}
+                  />
+                )}
               />
             </Grid>
 

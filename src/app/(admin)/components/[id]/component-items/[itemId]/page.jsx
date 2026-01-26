@@ -6,7 +6,7 @@ import { authOptions } from "@/libs/auth";
 import pageApiHelper from "@/utils/pageApiHelper";
 
 // Component Imports
-import DetailUpdate from "@/views/apps/menus/menu-items/edit";
+import DetailUpdate from "@/views/apps/components/component-items/edit";
 
 const getPageData = async (id, itemId) => {
   const session = await getServerSession(authOptions);
@@ -34,7 +34,7 @@ const getPageData = async (id, itemId) => {
 };
 
 export const metadata = {
-  title: "Menu Update - AskValor",
+  title: "Item Update - AskValor",
 };
 
 const ExpertView = async ({ params }) => {

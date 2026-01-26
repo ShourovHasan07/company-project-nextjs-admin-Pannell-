@@ -35,7 +35,7 @@ const getComponentsItemsData = async (id) => {
 };
 
 export const metadata = {
-  title: "Menu Items - AskValor",
+  title: "Component Items - AskValor",
 };
 
 const ComponentsItemsApp = async ({ params }) => {

@@ -5,9 +5,6 @@ import routeApiHelper from "@/utils/routeApiHelper";
 //Page with section
 export async function GET(request, { params }) {
 
-
-   console.log("params", params);
-
   const token = request.headers.get("authorization");
   const { id, itemId } = await params;
 
@@ -28,8 +25,6 @@ export async function GET(request, { params }) {
       {},
       token,
     );
-
-     //console.log("result in copmonent api n", result);
 
     if (result.success) {
       return NextResponse.json(
