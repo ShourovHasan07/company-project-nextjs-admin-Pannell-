@@ -31,6 +31,7 @@ const schema = z.object({
   title: z.string().min(1, "Title is required"),
   subtitle: z.string().optional().default(""),
   preTitle: z.string().optional().default(""),
+  description: z.string().optional().default(""),
   image: z
     .any()
     .optional()
