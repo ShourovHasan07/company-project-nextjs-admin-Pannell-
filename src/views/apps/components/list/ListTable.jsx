@@ -231,7 +231,25 @@ const ListTable = () => {
         header: "Action",
         cell: ({ row }) => (
           <div className="flex items-center">
-            {ability.can("edit", "Component") && (
+            <Tooltip title="Menu Items" arrow placement="top">
+              <IconButton
+                onClick={() => {
+                  const path = `/components/${row.original.id}/component-items`;
+
+                  setLoadingId(`components-${row.original.id}`);
+                  router.push(path);
+                }}
+              >
+                {loadingId === `components-${row.original.id}` ? (
+                  <LoaderIcon size={17} topColor="border-t-success-500" />
+                ) : (
+                  <i className="tabler-apps text-success" />
+                )}
+              </IconButton>
+            </Tooltip>
+
+            {/* Edit */}
+            <Tooltip title="Edit" arrow placement="top">
               <IconButton
                 onClick={() => {
                   const path = `/components/${row.original.id}/edit`;
@@ -245,7 +263,7 @@ const ListTable = () => {
                   <i className="tabler-edit text-primary" />
                 )}
               </IconButton>
-            )}
+            </Tooltip>
           </div>
         ),
         enableSorting: false,
