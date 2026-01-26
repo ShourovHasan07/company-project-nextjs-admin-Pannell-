@@ -217,13 +217,15 @@ const EditForm = ({ comp, setData }) => {
                       error={!!errors.image}
                       helperText={errors.image?.message}
                     />
-                    {imagePreview && (
+
+                     {/* fix img space  */}
+                    <div className="my-2 h-[100px] flex items-center">
                       <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="my-2 max-h-[100px] rounded-md"
+                        src={imagePreview || ""}
+
+                        className="max-h-[100px] rounded-md object-contain"
                       />
-                    )}
+                    </div>
                   </div>
                 )}
               />

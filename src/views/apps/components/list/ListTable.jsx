@@ -229,43 +229,85 @@ const ListTable = () => {
     () => [
       columnHelper.accessor("action", {
         header: "Action",
-        cell: ({ row }) => (
-          <div className="flex items-center">
-            <Tooltip title="Menu Items" arrow placement="top">
-              <IconButton
-                onClick={() => {
-                  const path = `/components/${row.original.id}/component-items`;
+        cell: ({ row }) => {
 
-                  setLoadingId(`components-${row.original.id}`);
-                  router.push(path);
-                }}
-              >
-                {loadingId === `components-${row.original.id}` ? (
-                  <LoaderIcon size={17} topColor="border-t-success-500" />
-                ) : (
-                  <i className="tabler-apps text-success" />
-                )}
-              </IconButton>
-            </Tooltip>
 
-            {/* Edit */}
-            <Tooltip title="Edit" arrow placement="top">
-              <IconButton
-                onClick={() => {
-                  const path = `/components/${row.original.id}/edit`;
-                  setLoadingId(`edit-${row.original.id}`);
-                  router.push(path);
-                }}
-              >
-                {loadingId === `edit-${row.original.id}` ? (
-                  <LoaderIcon size={17} topColor="border-t-yellow-500" />
-                ) : (
-                  <i className="tabler-edit text-primary" />
-                )}
-              </IconButton>
-            </Tooltip>
-          </div>
-        ),
+          // fix icon hide 
+
+ 
+          const hasKeyTitle =
+  typeof row.original.keyTitle === "string" &&
+  row.original.keyTitle.trim().length > 0;
+  return (
+            <div className="flex items-center">
+
+
+              {
+                hasKeyTitle && (
+
+                  <Tooltip title="Menu Items" arrow placement="top">
+                    <IconButton
+                      onClick={() => {
+                        const path = `/components/${row.original.id}/component-items`;
+
+                        setLoadingId(`components-${row.original.id}`);
+                        router.push(path);
+                      }}
+                    >
+                      {loadingId === `components-${row.original.id}` ? (
+                        <LoaderIcon size={17} topColor="border-t-success-500" />
+                      ) : (
+                        <i className="tabler-apps text-success" />
+                      )}
+                    </IconButton>
+                  </Tooltip> )
+              }
+
+              {/* Edit */}
+              <Tooltip title="Edit" arrow placement="top">
+                <IconButton
+                  onClick={() => {
+                    const path = `/components/${row.original.id}/edit`;
+                    setLoadingId(`edit-${row.original.id}`);
+                    router.push(path);
+                  }}
+                >
+                  {loadingId === `edit-${row.original.id}` ? (
+                    <LoaderIcon size={17} topColor="border-t-yellow-500" />
+                  ) : (
+                    <i className="tabler-edit text-primary" />
+                  )}
+                </IconButton>
+              </Tooltip>
+
+
+            </div>
+
+
+
+
+
+
+
+
+
+
+          )
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+
+        ,
         enableSorting: false,
       }),
       columnHelper.accessor("id", {
