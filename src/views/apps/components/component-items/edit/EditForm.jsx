@@ -103,7 +103,7 @@ const EditForm = ({ data }) => {
       }
 
       if (res?.success && res?.data?.data?.success) {
-        toast.success("Menu Item updated successfully");
+        toast.success("Component Item updated successfully");
 
         // Optionally, redirect or perform other actions after successful creation
         router.push(`/components/${item.componentId}/component-items`);

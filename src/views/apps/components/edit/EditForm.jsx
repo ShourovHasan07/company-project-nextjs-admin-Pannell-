@@ -149,22 +149,6 @@ const EditForm = ({ comp, setData }) => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2}>
             <Grid size={{ md: 12 }}>
-              {/* PreTitle */}
-              <Controller
-                name="preTitle"
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    label="Pre Title"
-                    error={!!errors.preTitle}
-                    helperText={errors.preTitle?.message}
-                    className="mb-4"
-                  />
-                )}
-              />
-
               {/* Title */}
               <Controller
                 name="title"
@@ -176,6 +160,22 @@ const EditForm = ({ comp, setData }) => {
                     label="Title"
                     error={!!errors.title}
                     helperText={errors.title?.message}
+                    className="mb-4"
+                  />
+                )}
+              />
+
+              {/* PreTitle */}
+              <Controller
+                name="preTitle"
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    label="Pre Title"
+                    error={!!errors.preTitle}
+                    helperText={errors.preTitle?.message}
                     className="mb-4"
                   />
                 )}
@@ -207,6 +207,7 @@ const EditForm = ({ comp, setData }) => {
                       {...field}
                       type="file"
                       fullWidth
+                      className="mb-4"
                       label="Upload Image"
                       inputRef={fileInputRef}
                       inputProps={{
@@ -218,14 +219,16 @@ const EditForm = ({ comp, setData }) => {
                       helperText={errors.image?.message}
                     />
 
-                     {/* fix img space  */}
-                    <div className="my-2 h-[100px] flex items-center">
-                      <img
-                        src={imagePreview || ""}
+                    {imagePreview && (
+                      <div className="mb-4 h-[100px] flex items-center">
+                        <img
+                          src={imagePreview || ""}
 
-                        className="max-h-[100px] rounded-md object-contain"
-                      />
-                    </div>
+                          className="max-h-[100px] rounded-md object-contain"
+                        />
+                      </div>
+                    )}
+
                   </div>
                 )}
               />

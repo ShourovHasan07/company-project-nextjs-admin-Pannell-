@@ -34,7 +34,7 @@ const getPageData = async (id, itemId) => {
 };
 
 export const metadata = {
-  title: "Item Update - AskValor",
+  title: "Component Item Update - AskValor",
 };
 
 const ExpertView = async ({ params }) => {
