@@ -1,19 +1,33 @@
 "use client";
 
+import Link from "next/link"
+
 // MUI Imports
 import Card from "@mui/material/Card";
 import Grid from "@mui/material/Grid2";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
 
 import { activeStatusLabel, activeStatusColor } from "@/utils/helpers";
 import { formattedDate } from "@/utils/formatters";
 
-const MenuInfo = ({ component }) => {
+const ComponentInfo = ({ component }) => {
   return (
     <Card className="mb-4">
-      <CardHeader title="Component Info" />
+      <div className="flex items-center justify-between px-6 pt-6">
+        <h2 className="text-lg font-semibold">Component Info</h2>
+        <Button
+          variant="tonal"
+          color="error"
+          component={Link}
+          href={"/components"}
+        >
+          Back
+        </Button>
+      </div>
+
       <CardContent>
         <Grid size={{ xs: 12 }}>
           <div className="w-full overflow-x-auto">
@@ -56,4 +70,4 @@ const MenuInfo = ({ component }) => {
   );
 };
 
-export default MenuInfo;
+export default ComponentInfo;

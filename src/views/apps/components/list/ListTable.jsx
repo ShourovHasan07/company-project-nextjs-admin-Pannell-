@@ -229,33 +229,8 @@ const ListTable = () => {
     () => [
       columnHelper.accessor("action", {
         header: "Action",
-
-
-
-
         cell: ({ row }) => (
           <div className="flex items-center">
-            {/* Menu Items */}
-            {!['home_banner', 'client_signup_card', 'expert_signup_card'].includes(
-              row.original.key
-            ) && (
-                <Tooltip title="Menu Items" arrow placement="top">
-                  <IconButton
-                    onClick={() => {
-                      const path = `/components/${row.original.id}/component-items`;
-                      setLoadingId(`components-${row.original.id}`);
-                      router.push(path);
-                    }}
-                  >
-                    {loadingId === `components-${row.original.id}` ? (
-                      <LoaderIcon size={17} topColor="border-t-success-500" />
-                    ) : (
-                      <i className="tabler-apps text-success" />
-                    )}
-                  </IconButton>
-                </Tooltip>
-              )}
-
             {/* Edit */}
             <Tooltip title="Edit" arrow placement="top">
               <IconButton
@@ -272,10 +247,29 @@ const ListTable = () => {
                 )}
               </IconButton>
             </Tooltip>
-          </div>
-        )
 
-        ,
+            {/* Items */}
+            {!['home_banner', 'client_signup_card', 'expert_signup_card', 'find_expert_heading', 'sign_up_page_content'].includes(
+              row.original.key
+            ) && (
+                <Tooltip title="Component Items" arrow placement="top">
+                  <IconButton
+                    onClick={() => {
+                      const path = `/components/${row.original.id}/component-items`;
+                      setLoadingId(`components-${row.original.id}`);
+                      router.push(path);
+                    }}
+                  >
+                    {loadingId === `components-${row.original.id}` ? (
+                      <LoaderIcon size={17} topColor="border-t-success-500" />
+                    ) : (
+                      <i className="tabler-apps text-success" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              )}
+          </div>
+        ),
         enableSorting: false,
       }),
       columnHelper.accessor("id", {
@@ -283,19 +277,17 @@ const ListTable = () => {
         cell: ({ row }) => <Typography>{row.original.id}</Typography>,
       }),
 
-
-      columnHelper.accessor("image", {
-        header: "Image",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            {getAvatar({
-              avatar: row.original.image,
-              name: row.original.title,
-            })}
-          </div>
-        ),
-      }),
-
+      // columnHelper.accessor("image", {
+      //   header: "Image",
+      //   cell: ({ row }) => (
+      //     <div className="flex items-center gap-3">
+      //       {row.original?.image && getAvatar({
+      //         avatar: row.original.image,
+      //         name: row.original.title,
+      //       })}
+      //     </div>
+      //   ),
+      // }),
 
       columnHelper.accessor("title", {
         header: "Title",
@@ -314,11 +306,12 @@ const ListTable = () => {
           </Typography>
         ),
       }),
-      columnHelper.accessor("itemCount", {
-        header: "Total Count",
+
+      columnHelper.accessor("usePages", {
+        header: "Pages",
         cell: ({ row }) => (
-          <Typography className=" text-center ">
-            {row.original.itemCount || ""}
+          <Typography className="text-wrap">
+            {row.original.usePages || ""}
           </Typography>
         ),
       }),
@@ -327,6 +320,15 @@ const ListTable = () => {
         header: "Section Key",
         cell: ({ row }) => (
           <Typography className="w-full block">{row.original.key}</Typography>
+        ),
+      }),
+
+      columnHelper.accessor("itemCount", {
+        header: "Item Count",
+        cell: ({ row }) => (
+          <Typography className="text-center">
+            {row.original.itemCount > 0 ? row.original.itemCount : ""}
+          </Typography>
         ),
       }),
 
@@ -368,13 +370,10 @@ const ListTable = () => {
     }
   };
 
-
-
-
   return (
     <ProtectedRouteURL
       actions={["read", "update"]}
-      subject="Pricing"
+      subject="Component"
     >
       <Card>
         <CardHeader title="Component List" className="pbe-4" />

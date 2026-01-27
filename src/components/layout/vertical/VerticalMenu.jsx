@@ -177,6 +177,13 @@ const VerticalMenu = ({ scrollMenu }) => {
               </SubMenu>
             )}
 
+            {/* components */}
+            {ability.can('read', 'Component') && (
+              <MenuItem href="/components" icon={<i className="tabler-components" />}>
+                Components
+              </MenuItem>
+            )}
+
             {ability.can('menu-manage', 'Miscellaneous') && (
               <MenuItem href="/menus" icon={<i className="tabler-menu-2" />}>
                 Menus
@@ -187,12 +194,6 @@ const VerticalMenu = ({ scrollMenu }) => {
             {ability.can('read', 'Pricing') && (
               <MenuItem href="/pricing" icon={<i className="tabler-device-mobile-dollar" />}>
                 Pricing
-              </MenuItem>
-            )}
-            {/* components */}
-            {ability.can('read', 'Component') && (
-              <MenuItem href="/components" icon={<i className="tabler-components" />}>
-                Components
               </MenuItem>
             )}
 

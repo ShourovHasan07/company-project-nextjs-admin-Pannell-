@@ -44,7 +44,7 @@ const getUserData = async (id) => {
 };
 
 export const metadata = {
-  title: "User Detail's - AskValor",
+  title: "Component Edit - AskValor",
 };
 
 const UserApp = async ({ params }) => {
