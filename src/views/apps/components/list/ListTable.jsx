@@ -229,24 +229,32 @@ const ListTable = () => {
     () => [
       columnHelper.accessor("action", {
         header: "Action",
+
+
+
+
         cell: ({ row }) => (
           <div className="flex items-center">
-            <Tooltip title="Menu Items" arrow placement="top">
-              <IconButton
-                onClick={() => {
-                  const path = `/components/${row.original.id}/component-items`;
-
-                  setLoadingId(`components-${row.original.id}`);
-                  router.push(path);
-                }}
-              >
-                {loadingId === `components-${row.original.id}` ? (
-                  <LoaderIcon size={17} topColor="border-t-success-500" />
-                ) : (
-                  <i className="tabler-apps text-success" />
-                )}
-              </IconButton>
-            </Tooltip>
+            {/* Menu Items */}
+            {!['home_banner', 'client_signup_card', 'expert_signup_card'].includes(
+              row.original.key
+            ) && (
+                <Tooltip title="Menu Items" arrow placement="top">
+                  <IconButton
+                    onClick={() => {
+                      const path = `/components/${row.original.id}/component-items`;
+                      setLoadingId(`components-${row.original.id}`);
+                      router.push(path);
+                    }}
+                  >
+                    {loadingId === `components-${row.original.id}` ? (
+                      <LoaderIcon size={17} topColor="border-t-success-500" />
+                    ) : (
+                      <i className="tabler-apps text-success" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              )}
 
             {/* Edit */}
             <Tooltip title="Edit" arrow placement="top">
@@ -258,14 +266,16 @@ const ListTable = () => {
                 }}
               >
                 {loadingId === `edit-${row.original.id}` ? (
-                  <LoaderIcon size={17} topColor="border-t-yellow-500" />
+                  <LoaderIcon size={17} topColor="border-t-primary" />
                 ) : (
                   <i className="tabler-edit text-primary" />
                 )}
               </IconButton>
             </Tooltip>
           </div>
-        ),
+        )
+
+        ,
         enableSorting: false,
       }),
       columnHelper.accessor("id", {
@@ -301,6 +311,14 @@ const ListTable = () => {
         cell: ({ row }) => (
           <Typography className="text-wrap w-[250px]">
             {row.original.subtitle || ""}
+          </Typography>
+        ),
+      }),
+      columnHelper.accessor("itemCount", {
+        header: "Total Count",
+        cell: ({ row }) => (
+          <Typography className=" text-center ">
+            {row.original.itemCount || ""}
           </Typography>
         ),
       }),
