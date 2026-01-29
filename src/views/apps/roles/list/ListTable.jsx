@@ -136,7 +136,7 @@ const ListTable = ({ tableData }) => {
             </Tooltip>
             )}
 
-            {ability.can('delete', 'Role') && (
+            {ability.can('delete', 'Role') &&  row.original.id !== 1 && (
               <Tooltip title="Delete" arrow placement="top">
                 <IconButton
                   onClick={() =>
