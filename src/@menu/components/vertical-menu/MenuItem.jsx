@@ -94,22 +94,33 @@ const MenuItem = (props, ref) => {
   useEffect(() => {
     const href =
       rest.href ||
-      (component && typeof component !== "string" && component.props.href);
+      (component && typeof component !== "string" && component.props.href)
 
-    if (href) {
-      // Check if the current url matches any of the children urls
-      if (
-        exactMatch
-          ? pathname === href
-          : activeUrl && pathname.includes(activeUrl)
-      ) {
-        setActive(true);
+    if (!href) return
+
+    let isActive = false
+
+
+    if (!exactMatch && activeUrl) {
+
+      if (pathname.startsWith(activeUrl + '/create')) {
+        isActive = false
       } else {
-        setActive(false);
+        isActive =
+          pathname === activeUrl ||
+          pathname.startsWith(activeUrl + '/')
       }
     }
+
+    // Exact match
+    if (exactMatch) {
+      isActive = pathname === href
+    }
+
+    setActive(isActive)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname])
+
 
   // Call the onActiveChange callback when the active state changes.
   useUpdateEffect(() => {

@@ -68,6 +68,8 @@ const UpdateForm = ({ role }) => {
     },
   });
 
+  const isSuperAdmin = id == 1;
+
   const selectedPermissions = watch("permissions");
 
   // Fetch Permissions
@@ -189,6 +191,13 @@ const UpdateForm = ({ role }) => {
               />
             </Grid>
 
+
+
+            {!isSuperAdmin && (
+  <>
+
+            
+       
             <Grid size={{ xs: 12 }}>
               <Typography variant="h6" sx={{ mb: 1 }}>
                 Permissions
@@ -270,6 +279,20 @@ const UpdateForm = ({ role }) => {
                 </div>
               ))}
             </Grid>
+
+
+
+            </>
+
+
+
+
+            )}
+
+
+
+
+
 
             <Grid size={{ xs: 12 }} className="flex gap-4 mt-4">
               <Button

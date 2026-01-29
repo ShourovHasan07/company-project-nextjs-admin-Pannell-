@@ -1,7 +1,7 @@
 "use client";
 
 // React Imports
-import { useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -42,10 +42,16 @@ const schema = z.object({
 });
 
 const EditForm = ({ data }) => {
+
+  const fileInputRef = useRef(null);
+
+
   const { item } = data;
 
   // States
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState(item?.image || null);
+
 
   // Hooks
   const router = useRouter();
@@ -54,6 +60,7 @@ const EditForm = ({ data }) => {
     control,
     handleSubmit,
     formState: { errors },
+    reset,
     setError,
   } = useForm({
     resolver: zodResolver(schema),
@@ -65,12 +72,38 @@ const EditForm = ({ data }) => {
     },
   });
 
+
+  useEffect(() => {
+    setImagePreview(item?.image || null);
+    reset({
+      title: item?.title || "",
+      subtitle: item?.subtitle || "",
+      preTitle: item?.preTitle || "",
+      description: item?.description || "",
+      image: null,
+    });
+  }, [item, reset]);
+
+  // Handle file input change
+  const handleImageChange = (files, onChange) => {
+    if (!files?.[0]) return;
+    onChange(files);
+    const reader = new FileReader();
+    reader.onload = (e) => setImagePreview(e.target.result);
+    reader.readAsDataURL(files[0]);
+  };
+
+
   // form submission
 
   const { data: session } = useSession();
   const token = session?.accessToken;
 
   const onSubmit = async (formData) => {
+
+
+
+
     setIsSubmitting(true);
 
     try {
@@ -81,10 +114,24 @@ const EditForm = ({ data }) => {
       form.append("description", formData.description.trim());
       form.append("status", formData.status.toString());
 
+
+      // Append image if selected
+      if (formData.image?.[0]) {
+        form.append("image", formData.image[0]);
+      }
+
+      const headerConfig = {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          // Content-Type will be automatically set to multipart/form-data by Axios
+        },
+      };
+
       const res = await pageApiHelper.put(
         `components/${item.componentId}/component-items/${item.id}`,
         form,
-        token
+        token,
+        headerConfig
       );
 
       if (!res?.success && res?.status === 400) {
@@ -109,7 +156,7 @@ const EditForm = ({ data }) => {
         router.push(`/components/${item.componentId}/component-items`);
       }
     } catch (error) {
-      toast.error(error.message || "Something went wrong");
+      // toast.error(error.message || "Something went wrong");
     } finally {
       setIsSubmitting(false);
     }
@@ -159,6 +206,51 @@ const EditForm = ({ data }) => {
                   />
                 )}
               />
+
+
+              {/* Image */}
+              {/* <Controller
+                              name="image"
+                              control={control}
+                              render={({ field: { onChange, value, ...field } }) => (
+                                <div>
+                                  <CustomTextField
+                                    {...field}
+                                    type="file"
+                                    fullWidth
+                                    className="mb-4"
+                                    label="Upload Image"
+                                    inputRef={fileInputRef}
+                                    inputProps={{
+                                      accept: "image/*",
+                                      onChange: (e) =>
+                                        handleImageChange(e.target.files, onChange),
+                                    }}
+                                    error={!!errors.image}
+                                    helperText={errors.image?.message}
+                                  />
+
+                                  {imagePreview && (
+                                    <div className="mb-4 h-[100px] flex items-center">
+                                      <img
+                                        src={imagePreview || ""}
+
+                                        className="max-h-[100px] rounded-md object-contain"
+                                      />
+                                    </div>
+                                  )}
+
+                                </div>
+                              )}
+                            /> */}
+
+
+
+
+
+
+
+
 
               <Controller
                 name="description"

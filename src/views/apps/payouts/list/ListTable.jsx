@@ -238,7 +238,7 @@ const ListTable = () => {
         header: "Action",
         cell: ({ row }) => (
           <div className="flex items-center">
-            {ability.can("read", "Transaction") && (
+            {ability.can("manage-payout", "Transaction") && (
               <Tooltip title="Detail">
                 <IconButton
                   onClick={() => {
@@ -330,7 +330,7 @@ const ListTable = () => {
 
   return (
     <ProtectedRouteURL
-      actions={["read"]}
+      actions={["manage-payout"]}
       subject="Transaction"
     >
       <Card>

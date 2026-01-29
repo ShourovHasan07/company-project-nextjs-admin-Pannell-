@@ -79,7 +79,7 @@ const TransactionInfo = ({ transaction }) => {
                 </tr>
                 <tr className="text-left">
                   <th className="border px-4 py-2 w-1/5 align-top">
-                    Client Name
+                    User Name
                   </th>
                   <td className="border px-4 py-2 w-4/5">
                     <Link

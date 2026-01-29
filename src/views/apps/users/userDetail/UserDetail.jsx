@@ -16,9 +16,9 @@ const UserInfo = ({ user }) => {
   if (!user || Object.keys(user).length === 0) {
     return (
       <NotFound
-        title="Client  Not Found"
-        message="Sorry, we could not find the client you requested."
-        buttonLabel="Back to Client List"
+        title="User Not Found"
+        message="Sorry, we could not find the user you requested."
+        buttonLabel="Back to User List"
         redirectPath="/users"
       />
     );
@@ -26,7 +26,7 @@ const UserInfo = ({ user }) => {
 
   return (
     <Card className="mb-4">
-      <CardHeader title="Client  Info" />
+      <CardHeader title="User  Info" />
       <CardContent>
         <Grid size={{ xs: 12 }}>
           <div className="w-full overflow-x-auto">
