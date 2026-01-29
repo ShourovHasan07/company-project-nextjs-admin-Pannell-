@@ -304,7 +304,7 @@ const ListTable = () => {
         ),
       }),
       columnHelper.accessor("user.name", {
-        header: "Client Name",
+        header: "user Name",
         cell: ({ row }) => <Typography className="text-wrap w-[200px]">{row.original.user.name}</Typography>,
       }),
       columnHelper.accessor("expert.name", {

@@ -322,7 +322,7 @@ const ListTable = () => {
       subject="User"
     >
       <Card>
-        <CardHeader title="Client List" className="pbe-4" />
+        <CardHeader title="User List" className="pbe-4" />
         <TableFilters filters={filters} onFiltersChange={handleFiltersChange} />
         <div className="flex justify-between flex-col items-start md:flex-row md:items-center p-6 border-bs gap-4">
           <CustomTextField

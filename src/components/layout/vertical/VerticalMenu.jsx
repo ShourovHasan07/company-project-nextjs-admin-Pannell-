@@ -221,7 +221,7 @@ const VerticalMenu = ({ scrollMenu }) => {
               
               
               icon={<i className="tabler-user" />}>
-                Client
+                Users
               </MenuItem>
             )}
 
