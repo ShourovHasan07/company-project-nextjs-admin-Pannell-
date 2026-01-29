@@ -3,9 +3,6 @@
 // MUI Imports
 import { useTheme } from "@mui/material/styles";
 
-import { usePathname } from "next/navigation";
-
-
 
 // Third-party Imports
 import PerfectScrollbar from "react-perfect-scrollbar";
@@ -36,7 +33,6 @@ const RenderExpandIcon = ({ open, transitionDuration }) => (
 
 const VerticalMenu = ({ scrollMenu }) => {
 
-  const pathname = usePathname();
   const ability = useAbility();
 
   const isLoading = useAbilityLoading();
@@ -45,15 +41,6 @@ const VerticalMenu = ({ scrollMenu }) => {
 
   const { isBreakpointReached, transitionDuration } = verticalNavOptions;
   const ScrollWrapper = isBreakpointReached ? "div" : PerfectScrollbar;
-
-
-
-
-
-
-
-
-
 
   return (
     <ScrollWrapper
@@ -89,33 +76,30 @@ const VerticalMenu = ({ scrollMenu }) => {
         ) : (
           <>
             {/* Roles */}
-{(ability.can('create', 'Role') || ability.can('read', 'Role')) && (
-  <SubMenu label="Roles" icon={<i className="tabler-shield" />}>
+            {(ability.can('create', 'Role') || ability.can('read', 'Role')) && (
+              <SubMenu label="Roles" icon={<i className="tabler-shield" />}>
+                {ability.can('create', 'Role') && (
+                  <MenuItem
+                    href="/roles/create"
+                    activeUrl="/roles/create"
+                    exactMatch={true}
+                  >
+                    New Role
+                  </MenuItem>
+                )}
 
-    
-    {ability.can('create', 'Role') && (
-      <MenuItem
-        href="/roles/create"
-        activeUrl="/roles/create"
-        exactMatch={true}
-      >
-        New Role
-      </MenuItem>
-    )}
+                {ability.can('read', 'Role') && (
+                  <MenuItem
+                    href="/roles"
+                    activeUrl="/roles"
+                    exactMatch={false}
+                  >
+                    Role List
+                  </MenuItem>
+                )}
 
-  
-    {ability.can('read', 'Role') && (
-      <MenuItem
-        href="/roles"
-        activeUrl="/roles"
-        exactMatch={false}
-      >
-        Role List
-      </MenuItem>
-    )}
-
-  </SubMenu>
-)}
+              </SubMenu>
+            )}
 
 
             {/* Admins */}
@@ -123,27 +107,14 @@ const VerticalMenu = ({ scrollMenu }) => {
               <SubMenu label="Admins" icon={<i className="tabler-users" />}>
                 {ability.can('create', 'Admin') && (
                   <MenuItem href="/admins/create"
-
-
-                  activeUrl="/admins/create"
-                       exactMatch={true}
-                  
-                  
+                    activeUrl="/admins/create"
+                    exactMatch={true}
                   >New Admin</MenuItem>
                 )}
                 {ability.can('read', 'Admin') && (
                   <MenuItem href="/admins"
-
-
-                  activeUrl="/admins"
-        exactMatch={false}
-
-
-                  
-                  
-
-
-                  
+                    activeUrl="/admins"
+                    exactMatch={false}
                   >Admin List</MenuItem>
                 )}
               </SubMenu>
@@ -152,12 +123,9 @@ const VerticalMenu = ({ scrollMenu }) => {
             {/* Categories */}
             {ability.can('read', 'Category') && (
               <MenuItem href="/categories"
-
-              exactMatch={false}
-              activeUrl="/categories"
-
-
-               icon={<i className="tabler-apps" />}>
+                exactMatch={false}
+                activeUrl="/categories"
+                icon={<i className="tabler-apps" />}>
                 Categories
               </MenuItem>
             )}
@@ -165,10 +133,9 @@ const VerticalMenu = ({ scrollMenu }) => {
             {/* Achievements */}
             {ability.can('read', 'Achievement') && (
               <MenuItem href="/achievements"
-              exactMatch={false}
-              activeUrl="/achievements"
-
-               icon={<i className="tabler-award" />}>
+                exactMatch={false}
+                activeUrl="/achievements"
+                icon={<i className="tabler-award" />}>
                 Achievements
               </MenuItem>
             )}
@@ -176,11 +143,9 @@ const VerticalMenu = ({ scrollMenu }) => {
             {/* Languages */}
             {ability.can('read', 'Language') && (
               <MenuItem href="/languages"
-              exactMatch={false}
-              activeUrl="/languages"
-              
-              
-              icon={<i className="tabler-abc" />}>
+                exactMatch={false}
+                activeUrl="/languages"
+                icon={<i className="tabler-abc" />}>
                 Languages
               </MenuItem>
             )}
@@ -190,22 +155,14 @@ const VerticalMenu = ({ scrollMenu }) => {
               <SubMenu label="Experts" icon={<i className="tabler-users" />}>
                 {ability.can('create', 'Expert') && (
                   <MenuItem href="/experts/create"
-
-                  activeUrl="/experts/create"
-                  exactMatch={true}
-                  
-                  
-                  
+                    activeUrl="/experts/create"
+                    exactMatch={true}
                   >New Expert</MenuItem>
                 )}
                 {ability.can('read', 'Expert') && (
                   <MenuItem href="/experts"
-                  activeUrl="/experts"
-        exactMatch={false}
-
-
-
-                  
+                    activeUrl="/experts"
+                    exactMatch={false}
                   >Expert List</MenuItem>
                 )}
               </SubMenu>
@@ -214,13 +171,9 @@ const VerticalMenu = ({ scrollMenu }) => {
             {/* Client/Users */}
             {ability.can('read', 'User') && (
               <MenuItem href="/users"
-
-              exactMatch={false}
-              activeUrl="/users"
-              
-              
-              
-              icon={<i className="tabler-user" />}>
+                exactMatch={false}
+                activeUrl="/users"
+                icon={<i className="tabler-user" />}>
                 Users
               </MenuItem>
             )}
@@ -228,46 +181,33 @@ const VerticalMenu = ({ scrollMenu }) => {
             {/* Bookings */}
             {ability.can('read', 'Booking') && (
               <MenuItem href="/bookings"
-
-
-              exactMatch={false}
-  activeUrl="/bookings"
-              
-              
-              icon={<i className="tabler-brand-booking" />}>
+                exactMatch={false}
+                activeUrl="/bookings"
+                icon={<i className="tabler-brand-booking" />}>
                 Bookings
               </MenuItem>
             )}
 
             {/* Transactions */}
             {ability.can('read', 'Transaction') && (
-              <MenuItem href="/transactions" 
-
-              exactMatch={false}
-              activeUrl="/transactions"
-
-              
-              
-              
-              icon={<i className="tabler-currency-dollar" />}>
+              <MenuItem href="/transactions"
+                exactMatch={false}
+                activeUrl="/transactions"
+                icon={<i className="tabler-currency-dollar" />}>
                 Transactions
               </MenuItem>
             )}
 
-            {ability.can('read', 'Transaction') && (
+            {ability.can('manage-payout', 'Transaction') && (
               <SubMenu label="Expert Payouts" icon={<i className="tabler-transaction-dollar" />}>
                 <MenuItem href="/expert-payouts/create"
-
                   exactMatch={true}
                   activeUrl="/expert-payouts/create"
-
-
-                
-                >New Payout</MenuItem>
-
+                >
+                  New Payout
+                </MenuItem>
 
                 <MenuItem href="/expert-payouts"
-
                   exactMatch={false}
                   activeUrl="/expert-payouts"
                 >Payout List</MenuItem>
@@ -277,83 +217,63 @@ const VerticalMenu = ({ scrollMenu }) => {
             {ability.can('read', 'Faq') && (
               <SubMenu label="FAQs" icon={<i className="tabler-settings-question" />}>
                 <MenuItem href="/faqs"
-
                   exactMatch={true}
-  activeUrl="/faqs"
-                
-                
+                  activeUrl="/faqs"
                 >FAQ List</MenuItem>
                 <MenuItem href="/faqs/categories"
-
-                
                 >FAQ Categories</MenuItem>
               </SubMenu>
             )}
 
-
-
-
             {/* Pages */}
-
-
-           <SubMenu label="Pages" icon={<i className="tabler-brand-pagekit" />}>
-
-
-       {ability.can('create', 'Page') && (
-    <MenuItem
-      href="/pages/create"
-      exactMatch={true}
-      activeUrl="/pages/create"
-    >
-      New Page
-    </MenuItem>
-  )}
-  {ability.can('read', 'Page') && (
-    <MenuItem
-      href="/pages"
-
-      activeUrl="/pages"
-
-      exactMatch={false}
-      
-    >
-      Page List
-    </MenuItem>
-  )}
-</SubMenu>
-
+            {(ability.can('create', 'Page') || ability.can('read', 'Page')) && (
+              <SubMenu label="Pages" icon={<i className="tabler-brand-pagekit" />}>
+                {ability.can('create', 'Page') && (
+                  <MenuItem
+                    href="/pages/create"
+                    exactMatch={true}
+                    activeUrl="/pages/create"
+                  >
+                    New Page
+                  </MenuItem>
+                )}
+                {ability.can('read', 'Page') && (
+                  <MenuItem
+                    href="/pages"
+                    activeUrl="/pages"
+                    exactMatch={false}
+                  >
+                    Page List
+                  </MenuItem>
+                )}
+              </SubMenu>
+            )}
 
             {/* components */}
             {ability.can('read', 'Component') && (
               <MenuItem href="/components"
-
-              exactMatch={false}
-  activeUrl="/components"
-              
-              icon={<i className="tabler-components" />}>
+                exactMatch={false}
+                activeUrl="/components"
+                icon={<i className="tabler-components" />}>
                 Components
               </MenuItem>
             )}
 
             {ability.can('menu-manage', 'Miscellaneous') && (
               <MenuItem href="/menus"
-
-              exactMatch={false}
-              activeUrl="/menus"
-              icon={<i className="tabler-menu-2" />}>
+                exactMatch={false}
+                activeUrl="/menus"
+                icon={<i className="tabler-menu-2" />}>
                 Menus
               </MenuItem>
             )}
 
             {/* pricing */}
             {ability.can('read', 'Pricing') && (
-              <MenuItem href="/pricing" 
-
-              exactMatch={false}
-               activeUrl="/pricing"
-              
-              
-              icon={<i className="tabler-device-mobile-dollar" />}>
+              <MenuItem href="/pricing"
+                exactMatch={false}
+                activeUrl="/pricing"
+                icon={<i className="tabler-device-mobile-dollar" />}>
                 Pricing
               </MenuItem>
             )}
@@ -363,8 +283,6 @@ const VerticalMenu = ({ scrollMenu }) => {
                 <MenuItem href="/contacts"
                   activeUrl="/contacts"
                   exactMatch={true}
-
-
                 >Contact List</MenuItem>
                 <MenuItem href="/contacts/subjects"
                   activeUrl="/contacts/subjects"

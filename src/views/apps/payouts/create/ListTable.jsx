@@ -358,8 +358,8 @@ const ListTable = () => {
 
   return (
     <ProtectedRouteURL
-      actions={["read", "update", "create", "delete"]}
-      subject="Booking"
+      actions={["manage-payout"]}
+      subject="Transaction"
     >
       <Card>
         <CardHeader title="New Payout" className="pbe-4" />
