@@ -42,6 +42,8 @@ export async function POST(request, { params }) {
       outgoingFormData.append(key, value);
     }
 
+    outgoingFormData.append('expertId', id);
+
     // Call backend API using apiHelper
     const response = await routeApiHelper.post(
       `experts/time-slot/${slotId}/edit`,
